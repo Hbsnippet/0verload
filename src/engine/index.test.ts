@@ -91,3 +91,21 @@ test("timeouts clear queued work even at zero service", () => {
   expect(s.depth).toBeLessThanOrEqual(500);
   expect(s.p99).toBeNull();
 });
+
+test("three API cache rounding reconciles exact one-second totals with work in flight", () => {
+  const { g, run } = setup();
+  g.rate = 100000;
+  cache(g);
+  replica(g, "b");
+  let prev = run(100);
+  const observed = new Set<number>();
+  for (let i = 0; i < 10; i++) {
+    const current = run(50);
+    expect(current.failed).toBe(0);
+    expect(current.generated - prev.generated).toBe(100000);
+    expect(current.ok).toBe(100000 + prev.pending - current.pending);
+    observed.add(current.ok);
+    prev = current;
+  }
+  expect(observed.size).toBeGreaterThan(1);
+});

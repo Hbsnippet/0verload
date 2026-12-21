@@ -1,0 +1,153 @@
+.board .controls-panel {
+  width: 292px;
+  right: 10px;
+  left: auto;
+  top: 10px;
+  bottom: 10px;
+  padding: 0 16px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #343848 transparent;
+  overscroll-behavior: contain;
+  border-color: #343943;
+  box-shadow: 0 12px 30px #0008;
+  animation: controls-in 0.22s ease-out;
+}
+@keyframes controls-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board .controls-panel {
+    animation: none;
+  }
+}
+.board .controls-panel.opposite {
+  left: 10px;
+  right: auto;
+}
+.board .controls-panel.sheet {
+  width: auto;
+  top: auto;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+}
+.board .controls-panel.sheet.opposite {
+  top: 6px;
+  bottom: auto;
+}
+.controls-panel .control-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 7px 0;
+  background: var(--panel);
+}
+.controls-panel .control-heading h3 {
+  margin: 0;
+  color: #c7cedd;
+}
+.controls-panel label {
+  margin: 9px 0;
+  gap: 6px;
+  color: #b6becd;
+}
+.controls-panel label input,
+.controls-panel label select {
+  width: 108px;
+  flex: none;
+  min-height: 34px;
+  font-size: 12px;
+}
+.controls-panel label input {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.controls-panel .readings {
+  background: var(--card);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 12px 0;
+}
+.controls-panel .control-value,
+.controls-panel .area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 12px;
+  color: #aab2c1;
+}
+.controls-panel output {
+  font-family: "Geist Mono Variable", monospace;
+  color: #edf1f7;
+  overflow-wrap: anywhere;
+}
+.controls-panel .area small {
+  display: block;
+  color: #adb4bf;
+  font-size: 11px;
+}
+.controls-panel .area > div,
+.controls-panel .control-value span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.controls-panel .area button,
+.controls-panel .nodrag button {
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+.controls-panel .outage {
+  color: var(--red);
+}
+.controls-panel details {
+  border-top: 1px solid var(--line);
+  padding: 1px 0;
+}
+.controls-panel summary {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 12px 0;
+  color: #c7cfdd;
+  list-style: none;
+}
+.controls-panel summary::-webkit-details-marker {
+  display: none;
+}
+.controls-panel summary svg {
+  width: 15px;
+  height: 15px;
+}
+.controls-panel summary::after {
+  content: "›";
+  margin-left: auto;
+  font-size: 17px;
+  line-height: 1;
+}
+.controls-panel details[open] > summary::after {
+  transform: rotate(90deg);
+}
+.controls-panel details[open] > summary,
+.controls-panel summary:hover {
+  color: #b0abff;
+}
+.controls-panel p {
+  margin: 6px 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.controls-panel .nodrag {
+  margin: 12px 0;
+}

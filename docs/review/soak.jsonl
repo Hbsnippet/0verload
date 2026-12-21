@@ -1,0 +1,12 @@
+{"time":44180,"generated":4320980,"pending":30000,"success":518660,"failed":3772320,"ok":12000,"samples":112,"usedSize":7221496,"nodes":867,"jsEventListeners":350}
+{"time":84580,"generated":8360980,"pending":30000,"success":1003460,"failed":7327520,"ok":12000,"samples":212,"usedSize":6512008,"nodes":859,"jsEventListeners":293}
+{"time":128200,"generated":12722980,"pending":6100,"success":5280240,"failed":7436640,"ok":100000,"samples":321,"usedSize":7152524,"nodes":904,"jsEventListeners":325}
+{"time":168980,"generated":16800980,"pending":6100,"success":9358240,"failed":7436640,"ok":100000,"samples":423,"usedSize":6945296,"nodes":896,"jsEventListeners":306}
+{"time":208980,"generated":20800980,"pending":6100,"success":13358240,"failed":7436640,"ok":100000,"samples":523,"usedSize":6796004,"nodes":896,"jsEventListeners":298}
+{"time":249780,"generated":24880980,"pending":29260,"success":15822880,"failed":9028840,"ok":60000,"samples":625,"usedSize":7104128,"nodes":903,"jsEventListeners":306}
+{"time":290580,"generated":28960980,"pending":29260,"success":18270880,"failed":10660840,"ok":60000,"samples":727,"usedSize":7149352,"nodes":899,"jsEventListeners":309}
+{"time":332180,"generated":33120980,"pending":6100,"success":22421240,"failed":10693640,"ok":100000,"samples":831,"usedSize":7385088,"nodes":955,"jsEventListeners":321}
+{"time":372580,"generated":37160980,"pending":6100,"success":26461240,"failed":10693640,"ok":100000,"samples":932,"usedSize":7080848,"nodes":951,"jsEventListeners":307}
+{"time":413800,"generated":41282980,"pending":6099,"success":30583241,"failed":10693640,"ok":100002,"samples":1035,"usedSize":7414096,"nodes":957,"jsEventListeners":318}
+{"time":454180,"generated":45320980,"pending":6101,"success":34621239,"failed":10693640,"ok":99998,"samples":1136,"usedSize":7493108,"nodes":953,"jsEventListeners":321}
+{"time":494580,"generated":49360980,"pending":6099,"success":38661241,"failed":10693640,"ok":100001,"samples":1237,"usedSize":7459512,"nodes":953,"jsEventListeners":318}

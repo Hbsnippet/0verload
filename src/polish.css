@@ -1,0 +1,373 @@
+:root {
+  --blue: #50ddfa;
+  --line: #292d35;
+  --panel: #111318;
+  --mute: #a0a8b8;
+}
+@media (min-width: 921px) {
+  main {
+    grid-template-rows: 56px minmax(0, 1fr) auto;
+  }
+}
+header {
+  gap: 8px;
+  font-size: 13px;
+}
+.logo {
+  letter-spacing: -0.85px;
+}
+header .name {
+  font-size: 14px;
+  width: 164px;
+}
+.saved,
+.command {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.command {
+  border: 1px solid #353944;
+  background: #1a1d23;
+  font-family: "Geist Mono Variable";
+  font-size: 12px;
+}
+header .command svg {
+  width: 14px;
+}
+.commands {
+  padding: 0;
+  width: 410px;
+}
+.commands > div {
+  padding: 15px;
+}
+.commands input {
+  width: 100%;
+  margin: 0 0 8px;
+}
+.commands button {
+  width: 100%;
+  justify-content: space-between;
+}
+.commands p {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-bottom: 0;
+}
+.palette {
+  width: 202px;
+  padding: 18px 13px;
+  overflow: auto;
+}
+.palette h3 {
+  margin: 0 2px 14px;
+}
+.palette input {
+  width: 100%;
+  font-size: 13px;
+  background: #0d0f13;
+  padding: 9px 11px;
+}
+.palette summary {
+  cursor: pointer;
+  color: #9fa6b5;
+  font-size: 12px;
+  margin: 19px 2px 9px;
+}
+.palette button {
+  background: transparent;
+  border-color: transparent;
+  gap: 11px;
+  padding: 10px 6px;
+  margin: 0;
+}
+.palette button:hover {
+  background: #1b1f26;
+  border-color: var(--line);
+}
+.palette button svg:first-child {
+  filter: saturate(0.52);
+}
+.palette p {
+  font-size: 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.nodecard {
+  width: 184px;
+  padding: 13px 14px 10px;
+  background: #181b21;
+  border: 1px solid #39404a;
+  box-shadow:
+    0 6px 14px #0004,
+    inset 0 1px #ffffff07;
+}
+.nodecard .mono {
+  margin-top: 14px;
+  align-items: baseline;
+  font-size: 19px;
+  letter-spacing: -0.8px;
+  font-weight: 550;
+}
+.nodecard small {
+  font: 12px "Geist Variable";
+  letter-spacing: 0;
+}
+.nodecard .bar {
+  margin: 6px 0 8px;
+  height: 4px;
+}
+.nodecard button {
+  font-size: 12px;
+  padding: 3px 5px;
+  background: #242830;
+}
+.nodecard .nodrag {
+  gap: 4px;
+}
+.nodecard .led {
+  margin-left: auto;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+  flex: none;
+}
+.nodecard[data-state="Offline"] {
+  opacity: 0.72;
+}
+.nodecard .react-flow__handle {
+  background: #101419;
+  border-color: #75859a;
+}
+.board .react-flow {
+  --xy-edge-stroke: #405f71;
+  --xy-edge-stroke-width: 1.65;
+}
+.board .highlight path,
+.board .react-flow__edge:hover .react-flow__edge-path {
+  stroke: #66e0ff;
+}
+.route {
+  position: absolute;
+  bottom: 14px;
+  padding: 9px 15px;
+  border: 1px solid var(--line);
+  background: #181b22;
+  border-radius: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.tools button {
+  padding: 9px;
+}
+body.focus {
+  display: grid;
+  place-items: center;
+  background: #07090c;
+}
+body.focus main {
+  width: min(100vw, 177.7778vh);
+  height: auto;
+  aspect-ratio: 16/9;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+body.focus
+  :is(header, .palette, .tools, .react-flow__controls, .react-flow__minimap) {
+  display: none;
+}
+@media (min-width: 601px) {
+  .distant .nodecard strong {
+    font-size: 19px;
+  }
+  .distant .nodecard small,
+  .distant .nodecard .nodrag {
+    display: none;
+  }
+  .distant .nodecard .mono {
+    font-size: 26px;
+  }
+}
+@media (max-width: 1100px) {
+  header button:not(.primary) span,
+  .saved {
+    display: none;
+  }
+  .palette {
+    width: 184px;
+  }
+}
+@media (max-width: 920px) {
+  header {
+    gap: 3px;
+  }
+  header .name {
+    order: 0;
+  }
+  .palette {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: auto;
+    width: auto;
+    max-height: 55vh;
+    border-top: 1px solid #414755;
+    box-shadow: 0 -20px 30px #0005;
+  }
+  .palette button {
+    display: inline-flex;
+    width: 49%;
+  }
+  .palette p {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  header {
+    justify-content: center;
+    gap: 4px;
+  }
+  header .name {
+    max-width: 104px;
+  }
+  header .health {
+    margin: 0;
+  }
+  header .primary {
+    font-size: 12px;
+  }
+  header .logo {
+    order: -3;
+  }
+  header .name {
+    order: -2;
+  }
+  header .primary {
+    order: -1;
+  }
+  header button {
+    padding: 8px 10px;
+  }
+  .palette {
+    z-index: 30;
+  }
+  .route {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  .nodecard {
+    transition:
+      background-color 0.15s,
+      border-color 0.15s,
+      opacity 0.15s;
+  }
+  .nodecard[data-state="Offline"],
+  .nodecard[data-state="Dropping"] {
+    animation: pulseFault 0.45s ease-out;
+  }
+  dialog[open],
+  .inspector,
+  .palette,
+  .nodecard {
+    animation: appear 0.22s ease-out;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0.25;
+    }
+  }
+  @keyframes pulseFault {
+    from {
+      box-shadow: 0 0 0 6px #f8717133;
+    }
+  }
+}
+.recording,
+.palette button.dismiss {
+  display: none;
+}
+body.focus .recording {
+  position: absolute;
+  display: flex;
+  z-index: 9;
+  margin: 8px;
+  font-size: 12px;
+}
+body.focus main {
+  position: relative;
+}
+body.focus .recording button {
+  background: #11151ada;
+}
+.nodecard > div.flex:first-of-type > svg,
+.nodecard > div.flex.gap-2 > svg {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  padding: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  flex: none;
+}
+.nodecard .mono {
+  margin-top: 10px;
+}
+.nodecard strong {
+  letter-spacing: -0.25px;
+}
+.nodecard .led {
+  box-shadow: 0 0 0 4px #ffffff07;
+}
+.palette button svg:first-child {
+  width: 19px;
+  height: 19px;
+}
+.tools,
+.palette input,
+.command {
+  border-color: #31353d;
+}
+header .primary {
+  background: #776df3;
+}
+@media (max-width: 920px) {
+  .palette button.dismiss {
+    display: block;
+    float: right;
+    width: auto;
+    padding: 0 10px;
+  }
+  .palette summary {
+    padding: 5px;
+  }
+}
+@media (max-width: 650px) {
+  body.focus main {
+    width: 100vw;
+    height: 100dvh;
+    aspect-ratio: auto;
+  }
+  body.focus .recording {
+    margin: 3px;
+  }
+}
+@media (max-width: 600px) {
+  header .name {
+    max-width: min(37vw, 138px);
+    text-overflow: ellipsis;
+  }
+  header .command {
+    margin-left: 3vw;
+  }
+  header .health {
+    margin-right: 3vw;
+  }
+  .board .tools button {
+    min-height: 36px;
+  }
+  .palette button {
+    min-height: 44px;
+  }
+}

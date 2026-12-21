@@ -1,0 +1,66 @@
+.ol-hosted {
+  width: min(94vw, 680px);
+  max-width: 94vw;
+  max-height: 80dvh;
+  overflow: auto;
+  color: #f1f3f5;
+  padding: 24px;
+  background: #101216;
+  border: 1px solid #343844;
+  border-radius: 18px;
+}
+.ol-hosted .ol-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 0;
+  border-bottom: 1px solid #2a2e35;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.ol-hosted strong,
+.ol-hosted span {
+  margin-right: auto;
+}
+.ol-hosted button {
+  background: #1b1f25;
+  padding: 9px;
+  font-size: 13px;
+  white-space: normal;
+}
+.ol-hosted button:hover,
+.ol-hosted button[aria-pressed="true"] {
+  background: #353550;
+}
+.ol-hosted fieldset {
+  min-width: 0;
+}
+.ol-hosted input,
+.ol-hosted select {
+  min-width: 120px;
+  max-width: 100%;
+  flex: 1;
+}
+.ol-hosted label input {
+  display: block;
+  width: 100%;
+}
+.ol-hosted output {
+  display: block;
+  color: #b8bcff;
+  margin-top: 12px;
+  overflow-wrap: anywhere;
+}
+.ol-remote-cursor {
+  position: absolute;
+  pointer-events: none;
+  z-index: 100;
+  background: #37307e;
+  color: white;
+  padding: 4px 8px;
+  font:
+    12px "Geist Variable",
+    sans-serif;
+  border-radius: 0 8px 8px 8px;
+}

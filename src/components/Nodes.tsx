@@ -1,6 +1,13 @@
 import { memo } from "react";
 import { Handle, Position, type NodeProps, type Node } from "@xyflow/react";
 import {
+  Globe,
+  Cloud,
+  Waypoints,
+  Gauge,
+  Unplug,
+  Split,
+  ListTree,
   Monitor,
   Network,
   Database,
@@ -16,6 +23,13 @@ import { replica } from "../templates";
 import type { Item } from "../schemas";
 export const icons = {
   Client: Monitor,
+  DNS: Globe,
+  CDN: Cloud,
+  "API gateway": Waypoints,
+  "Rate limiter": Gauge,
+  "Circuit breaker": Unplug,
+  "Shard router": Split,
+  Kafka: ListTree,
   "API server": Server,
   "Load balancer": Network,
   Database: Database,
@@ -24,7 +38,14 @@ export const icons = {
   Worker: Cpu,
 };
 export const colors = {
-  Client: "#60a5fa",
+  Client: "#6bcffe",
+  DNS: "#97affa",
+  CDN: "#79cffa",
+  "API gateway": "#a397ff",
+  "Rate limiter": "#ffbf72",
+  "Circuit breaker": "#fb9284",
+  "Shard router": "#8de1cc",
+  Kafka: "#8edfff",
   "API server": "#34d399",
   "Load balancer": "#ab92ff",
   Database: "#fbbf24",
@@ -62,7 +83,35 @@ export const Card = memo(function Card({ data: n }: NodeProps<Node<Item>>) {
     demo = useDoc((d) => !!d.demo);
   const Icon = icons[n.type],
     pct = Math.round(m?.util || 0);
-  const state = n.down
+  const targets = useDoc(
+    ({ g }) =>
+      g.edges.filter(
+        (e) =>
+          e.source === n.id &&
+          g.nodes.some(
+            (t) =>
+              t.id === e.target &&
+              !t.down &&
+              !g.outages?.includes(t.region ?? "East"),
+          ),
+      ).length,
+  );
+  const down = useDoc(
+    ({ g }) => n.down || g.outages?.includes(n.region ?? "East"),
+  );
+  const detail =
+    n.type === "Load balancer" || n.type === "DNS"
+      ? targets + " live targets"
+      : n.type === "Redis cache" || n.type === "CDN"
+        ? m?.reads
+          ? fmt((100 * m.hits) / m.reads) + "% hits"
+          : "No reads"
+        : n.type === "Client"
+          ? "Demand"
+          : n.type === "API server"
+            ? null
+            : fmt(m?.depth || 0) + " queued";
+  const state = down
     ? "Offline"
     : m?.drops
       ? "Dropping"
@@ -72,7 +121,7 @@ export const Card = memo(function Card({ data: n }: NodeProps<Node<Item>>) {
           ? "Busy"
           : "Healthy";
   const color =
-    n.down || m?.drops
+    down || m?.drops
       ? "var(--red)"
       : pct >= 90 || m?.depth
         ? "var(--amber)"
@@ -80,6 +129,13 @@ export const Card = memo(function Card({ data: n }: NodeProps<Node<Item>>) {
   return (
     <article
       className="nodecard"
+      data-state={state}
+      title={
+        n.name +
+        " · " +
+        state +
+        (down ? (n.down ? " · manually stopped" : " · regional outage") : "")
+      }
       style={{ borderColor: state !== "Healthy" ? color : undefined }}
     >
       {n.type !== "Client" && (
@@ -91,19 +147,21 @@ export const Card = memo(function Card({ data: n }: NodeProps<Node<Item>>) {
       <div className="flex items-center gap-2">
         <Icon size={21} color={colors[n.type]} />
         <strong className="truncate">{n.name}</strong>
+        <i className="led" style={{ background: color }} />
       </div>
       <div className="flex justify-between mono">
         <span>
-          {fmt(m?.rate || 0)}
+          {fmt((n.type === "Client" ? m?.input : m?.rate) || 0)}
           <small> rps</small>
         </span>
-        <span>{pct}%</span>
+        <small>{pct}%</small>
       </div>
       <div className="bar">
         <div style={{ width: pct + "%", background: color }} />
       </div>
       <div className="flex items-center justify-between">
-        <small style={{ color }}>● {state}</small>
+        <small style={{ color }}>{state}</small>
+        <small>{detail}</small>
         {!demo && n.type === "API server" && actions(n)}
       </div>
       {n.type !== "Database" && (

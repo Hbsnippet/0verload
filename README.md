@@ -1,7 +1,7 @@
 # Overload
 
 A local system design playground. Build an architecture, overload its bottleneck and watch the effect of routing and capacity changes. [V1 brief](OVERLOAD.md) · [Progress](STATUS.md)
-![Overload playground](docs/1366.png)
+![Overload playground](docs/review/after1366.png)
 
 
 ## Run locally
@@ -18,6 +18,18 @@ Use Node 24 and npm. From the repository root run `npm ci` and `npm run dev`. Op
 
 Playwright uses /usr/bin/chromium when installed. Otherwise run `npx playwright install chromium` first.
 
+## Explore V2 and V3
+
+[Release brief](Overload-V2-V3.md) · [Recorded replay](docs/review/demo.mp4) · [Engine field guide](docs/engine-v2.md) · [Optional service](server/README.md)
+
+- **Scenarios** previews a real graph. Search by topic, choose the starting, fault or repaired state and fork it. The six guided scenarios cover API overload, a flash sale, CDN offload, social writes, a hot partition and checkout across regions. Async jobs and Blank remain available.
+- **Ctrl/Cmd K** searches secondary commands, including undo, redo, presets, JSON exchange and full-graph SVG/PNG export. Share makes a validated URL fragment with anonymized node labels and IDs. The encoded topology and settings still reveal architecture details. Anyone with a link can read it. Use JSON for larger graphs. Version 1 imports migrate to version 2 with seed 42. Only version 2 is written.
+- **Focus mode** hides editing chrome for a 16:9 desktop recording. Escape restores it. Hover over a chart to compare the same simulated instant across panels. Compare windows during replay to see the change in completion rate. Sparse or unfinished windows stay unavailable.
+- **Inspector** exposes policies by node type. Traffic settings configure read retries, seed, directed regional delays, outages and sample USD coefficients. The edge library adds DNS, CDN, gateway, token bucket, breaker, sharding and partitioned log components. The model guide explains their assumptions.
+- **Learn** starts a local practice incident. Diagnose the trigger, edit the graph and grade a snapshot. Interview mode hides hints. Each evaluator rebuilds required routes, fixes demand and seed, warms for three simulated seconds, applies the fault, allows two seconds to settle and checks four one-second samples. Throughput, latency, failures, resilience and budget contribute 30, 20, 20, 20 and 10 points. Practice budget uses a fixed rubric separate from the live illustrative invoice.
+- **Advisor** compares a single capacity change in isolated seeded runs. Preview the evidence before applying or undoing. **Classroom** exchanges assignment and editable result files locally. Local scores are learning aids. Hosted rooms, teacher submissions, a free template exchange and optional AI review require explicit configuration.
+- **Retry accounting** keeps the logical request pending during backoff. A second attempt adds work and cost but can complete that request only once. Try disabling the database with retries enabled and compare attempts with generated demand. Once the database recovers, retrying may restore more reads at the cost of a second burst. See the field guide for the exact budget.
+
 ## Try the 45-second demo
 
 Click **Run demo**. Exit returns to the previous graph and pause setting with fresh telemetry. Restart replays from baseline. To reproduce it manually, choose the Read heavy preset.
@@ -32,7 +44,7 @@ Drag components onto the board or click to add. Connect output to input, left to
 
 Spike raises load for five wall-clock seconds. Speed changes simulated time. Read percentage determines the write complement. The async preset shows queue admission separately from worker completion. The inspector reports live admission and cache hit rates. The bottom drawer lists health transitions.
 
-The browser stores the most recent version-1 graph and settings locally, including node outages. Export JSON to back up work. Imports validate structure, numeric limits, IDs, endpoint types and acyclicity before confirmation. Presets and imports replace the current document and reset telemetry. Editing history is memory-only and limited to 60 snapshots. Simulation time does not rewind on undo.
+The browser stores the most recent version-2 graph and settings locally, including node outages. Export JSON to back up work. Imports validate structure, numeric limits, IDs, endpoint types and acyclicity before confirmation. Presets and imports replace the current document and reset telemetry. Editing history is memory-only and limited to 60 snapshots. Simulation time does not rewind on undo.
 
 ## How it works
 
@@ -48,7 +60,7 @@ cards + Canvas 2D ← telemetry snapshots → charts and incidents
 
 The worker advances in fixed 20 ms ticks using elapsed time and speed, with bounded catch-up work per callback. Each run starts with seed 42. At each tick the engine adds offered rate / 50, carries fractions, and splits whole requests among clients. Seeded stochastic rounding partitions read and write cohorts. Each batch carries count, birth time, type, source, destination and arrival time. Cache hits use the same rounding model. These aggregates smooth real-world variance.
 
-A node spends up to its capacity / 50 per tick, carrying fractional credits only. Service uses FIFO order and clips the remaining tail to the buffer size. Zero buffer allows immediate service. Each hop takes one tick plus global network and receiving-node delay, rounded up to ticks. Client delay applies at generation. Timeout is measured from birth. Unconnected outputs fail except terminal workers, databases and successful cache reads. All splits distribute requests by rotating round robin. Only balancers filter offline destinations. Queues route to workers. Admission does not count as success.
+A node spends up to its capacity / 50 per tick, carrying fractional credits only. Service uses FIFO order and clips the remaining tail to the buffer size. Zero buffer allows immediate service. Each hop takes one tick plus global network and receiving-node delay, rounded up to ticks. Client delay applies at generation. Timeout is measured from birth. Unconnected outputs fail except terminal workers, databases and successful cache reads. All splits distribute requests by rotating round robin. Balancers skip offline destinations immediately. DNS refreshes on TTL expiry. Queues route to workers. Admission does not count as success.
 
 On kill or deletion, resident work and flights targeting that node fail at the next tick. Already dispatched requests follow their original destination even if the edge disappears. Waiting work follows the new outgoing routes when served. The invariant is **generated = successful + failed + queued + in flight**. Reset starts new accounting.
 
@@ -58,4 +70,17 @@ Canvas particles sample SVG edge paths and transform them into screen coordinate
 
 ## Scope
 
-This is a teaching model. It omits retries, response paths, cache warming, persistence of queued jobs across runs and correlated failures. A message queue uses a bounded FIFO with a dispatch rate. No background jobs run outside the browser. Documents support up to 64 nodes and 256 links. Dense graphs, very long delays or background-tab throttling can reduce real-time playback speed. Testing targets Chromium. Phone layouts show a subset of charts.
+This is a teaching model. It omits retries, response paths, cache warming, persistence of queued jobs across runs and correlated failures. A message queue uses a bounded FIFO with a dispatch rate. No background jobs run outside the browser. Documents support up to 64 nodes and 256 links. Dense graphs, very long delays or background-tab throttling can reduce real-time playback speed. Testing targets Chromium. Phone layouts use a compact chart strip.
+
+## Additional verification
+
+Use a loopback production preview for browser checks. After `npm run build`, start `npx vite preview --port 4192 --strictPort` and in another terminal run these checks.
+
+```sh
+PREVIEW_URL=http://localhost:4192 npm run test:e2e -- --workers=2
+node scripts/soak.mjs http://localhost:4192
+```
+
+The second command runs Chromium for just over two minutes at 4× simulated speed. It exercises overload, cache insertion, API loss, scale-out and restoration. It checks worker request accounting on each observed snapshot, then verifies the worker closes on navigation. Each JSON line includes post-GC page heap bytes, DOM counts, simulated milliseconds and cumulative traffic. Heap collection changes timing. Use this check for retention trends only, not animation performance.
+
+For opt-in hosted testing see [server setup](server/README.md). The hosted tests use temporary accounts, in-memory databases and intercepted provider responses. They require no external services.
