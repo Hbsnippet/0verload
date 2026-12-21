@@ -1,0 +1,41 @@
+# Overload · V1 build brief
+
+Build it. Break it. Scale it.
+
+## Assignment
+Implement and verify the complete V1 in this repository. Read the existing instructions, inspect the project and preserve unrelated work. If starting empty, scaffold in place without deleting the brief. Follow existing package manager and lockfile, otherwise use npm. Write or merge concise project instructions into AGENTS.md with commands, design constraints and a link to this brief. Work through the milestones continuously. A plan, static prototype or partial shell is insufficient. Choose reversible defaults, document them and keep going when one check is blocked. Keep a short STATUS.md with completed milestones, verification, known gaps and the exact next task. Never claim a check ran without evidence. Leave reviewable changes. Do not merge, deploy, spend money, contact anyone, use real load targets or change credentials.
+
+## Product
+A desktop-first interactive system design playground for developers. On first open, show a working editable architecture with visible simulated traffic and a one-click replayable demo. No signup or marketing wall. All workloads are simulated locally. No backend, external services, paid assets, LLM, MCP server or API key required. No cloud accounts, AI advice, collaboration or 3D in V1.
+
+## The 45-second demo is the acceptance test
+Start on a client → load balancer → two parallel API servers → shared database. 1,000 read requests/s, 60,000/s per API and database capacity 12,000/s. Use bounded buffers, e.g. 24,000 pending DB requests. Ramp to 100,000/s. DB backlog grows, latency rises and drops appear. Insert one shared cache before the DB with capacity 120,000/s and a 95% read hit ratio. Both APIs must route through it. DB receives around 5,000 new reads/s, backlog drains. Kill one API. Balancer redirects to the survivor, which now saturates. Add another replica and see recovery. Let the user perform the same operations manually. Ensure easy discovery of insert cache, kill/restore and scale controls. Script only user actions, never metrics. Provide exit/restart and preserve the user's graph before running the demo.
+
+## Milestones and exit tests
+1. Scaffold React, Vite, strict TypeScript, Tailwind and tests. Create the shell, shared tokens, graph schema and default architecture. Build successfully.
+2. Implement a pure TypeScript simulator and tests. Verify conservation under overload and recovery before relying on charts.
+3. Integrate the editor, worker and metrics. Run the full demo manually. Make live graph changes safe.
+4. Finish persistence, import/export, keyboard controls, preset switching and accessibility. Polish particles and transitions.
+5. Run checks, inspect browser screenshots, fix defects and rerun. Write README and update STATUS.md. Do not stop after the first milestone.
+
+## Implementation choices
+Use @xyflow/react with its base styles, Zustand, Motion, Lucide React, Canvas 2D, Web Workers, Vitest and Playwright. Use Zod for validation. Optional helpers only as needed: Immer, Radix or shadcn/ui primitives, elkjs for layout, Recharts for charts, Dexie for IndexedDB. LocalStorage is fine for small validated graph documents. Bundle fonts locally when possible. Keep dependencies lean and commit lockfile. Separate src/engine, workers, renderer, stores, components, schemas, templates and persistence. No React imports in engine. No giant App.tsx. Use typed worker commands and snapshots with run IDs. Discard stale responses and clean up workers/animation frames. Keep graph editing history separate from telemetry.
+
+## Engine contract
+- Support Client (traffic), Load balancer (healthy-target round robin), API server, Database, Redis cache, Message queue and Worker. Each has meaningful behavior. Provide a read-heavy preset, async queue + worker preset and blank canvas.
+- Use fixed simulated ticks, seeded randomness and aggregate cohorts carrying count, age, read/write type and route. Retain fractional capacity between ticks. Advance simulation independently of render speed. Allow configurable network and processing delay. Avoid one object per request. Document approximations.
+- Use directed acyclic graphs for V1. Validate connections, reject cycles and duplicates, prevent impossible directions and explain invalid actions. Treat disconnected routes explicitly. Define split rules for multiple targets. Avoid counting fan-out as extra client successes.
+- Enforce per-node processing capacity, bounded FIFO buffers, configurable timeout, overflow drops and explicit failure behavior. Cache hits terminate reads successfully. Misses and writes continue downstream. Model queue admission separately from completed worker jobs. Document what happens to queued and in-flight traffic on kill, delete or rewire. Never silently lose it.
+- Report offered RPS, successful RPS, failed count and error rate, queue depth, utilization, hit ratio, estimated p50/p95/p99 latency and graph health. Derive percentiles from weighted completed-request ages with a stated window. Show unavailable when empty. Label units and estimates. Keep incidents and metric history bounded. Explain saturation and recovery in plain English.
+- For each run, generated requests = successful + failed + pending, including in-flight. Test this over many ticks, including reconfiguration. Test seeded replay, low traffic, queue overflow, 0%/100% hit ratios, writes, timeouts, all targets down, load balancing, restart, pause and recovery. Reset clears state deterministically.
+
+## Editor and visual direction
+Dark industrial workspace. Top bar with custom wordmark, editable architecture name, presets, undo/redo, import/export. Left palette with drag and click-to-add. Dotted central canvas dominates. Collapsible inspector on selection. Bottom transport, compact live metric charts and incident drawer. Keep canvas usable at 1366×768. Use collapsible panels and touch-accessible controls on narrow screens. No horizontal page overflow.
+- Canvas #0B0D10, panels #101216, cards #16191E, elevated #1B1F25, border #2A2E35, text #F1F3F5, muted #949BA6. Blue #60A5FA traffic, green #34D399 healthy, amber #FBBF24 warning, red #F87171 critical, indigo #818CF8 selection. Geist Sans and Geist Mono or close local fallbacks. Restrained shadows, no noisy gradients. Compact cards with icon, name, utilization, live rate and aligned ports. Convey health with words/icons as well as color.
+- Pan, zoom, fit view, minimap, snap grid, auto-layout, connect/disconnect, multi-select, move, duplicate, delete, undo/redo. Keyboard shortcuts with visible help. Ignore shortcuts inside fields. Accessible labels, focus states and reduced motion.
+- Start, pause, reset, speed, 0–100k RPS slider, exact input, temporary spike, kill/restore, capacity, replicas, queue size, cache ratio, read/write mix and delay. Persist versioned graph and settings locally. Validate JSON imports before mutation and preserve current work on errors. Warn before destructive replacement.
+- Directional sampled particles on a pointer-transparent canvas overlay aligned with edge paths at every zoom and device pixel ratio. Use requestAnimationFrame, bounded count, log scaling, memoized nodes and selective subscriptions. Avoid React updates per particle. Show congestion, failures and recovery. Reduced motion retains static flow cues.
+
+## Verification and handoff
+Provide npm scripts or equivalents for dev, lint, typecheck, test, test:e2e and build. Run them. Exercise the demo, drag/connect, invalid edges, inspector edits, undo, reload, export/import, bad JSON and keyboard controls in Playwright. Inspect screenshots at 1366×768, 1440×900, 1920×1080 and phone width. Check console, particle alignment, labels and clipping. Profile the 100k scenario when feasible. Report actual measurements only. If browser installation is blocked, still write the tests and document what remains unverified.
+README should cover setup, demo steps, controls, architecture diagram, simulation formulas, tradeoffs and limitations. Explain to a learner how the worker, capacity model, caching, backlog and rendering interact. Final response should summarize changes, exact checks and results, remaining limitations and how to preview. Leave the work ready for review.
