@@ -1,0 +1,295 @@
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  ReactFlowProvider,
+  useReactFlow,
+  MarkerType,
+  type Node,
+  type Edge,
+} from "@xyflow/react";
+import { useEffect, useState, useMemo } from "react";
+import { PanelLeft, Workflow, Trash2, Copy, GripVertical } from "lucide-react";
+import { Card, icons, colors } from "./Nodes";
+import { Inspector } from "./Fields";
+import { Transport } from "./Transport";
+import Flow from "../renderer/Flow";
+import { issue, kinds, type Kind, type Item } from "../schemas";
+import { node, layout } from "../templates";
+import { doc, edit, notify, set, undo, useDoc, reset } from "../stores";
+const types = { card: Card };
+function Editor() {
+  const { g, fit, demo, notice } = useDoc();
+  const flow = useReactFlow<Node<Item>, Edge>();
+  const [selected, select] = useState(""),
+    [palette, toggle] = useState(innerWidth > 920);
+  const [portrait, rotate] = useState(innerWidth <= 600);
+  useEffect(() => {
+    const resize = () => {
+      rotate(innerWidth <= 600);
+      if (innerWidth <= 920) toggle(false);
+      set({ fit: doc().fit + 1 });
+    };
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, []);
+  const nodes = useMemo(
+    () =>
+      g.nodes.map((data) => ({
+        id: data.id,
+        data,
+        type: "card",
+        position: portrait
+          ? { x: data.y, y: data.x * 0.76 }
+          : { x: data.x, y: data.y },
+      })),
+    [g.nodes, portrait],
+  );
+  const edges = useMemo(
+    () =>
+      g.edges.map((e) => ({
+        ...e,
+        id: e.source + ">" + e.target,
+        markerEnd: { type: MarkerType.ArrowClosed, color: "#60a5fa" },
+      })),
+    [g.edges],
+  );
+  useEffect(() => {
+    const ids = flow
+      .getNodes()
+      .filter((n) => n.selected)
+      .map((n) => n.id);
+    flow.setNodes(nodes.map((n) => ({ ...n, selected: ids.includes(n.id) })));
+    flow.setEdges(edges);
+  }, [nodes, edges, flow]);
+  useEffect(() => {
+    const timer = setTimeout(
+      () =>
+        flow.fitView({
+          padding: 0.14,
+          maxZoom: portrait
+            ? 0.72
+            : Math.min(
+                1.25,
+                document.querySelector(".board")!.clientWidth /
+                  (Math.max(...doc().g.nodes.map((n) => n.x), 0) -
+                    Math.min(...doc().g.nodes.map((n) => n.x), 0) +
+                    300),
+              ),
+        }),
+      90,
+    );
+    return () => clearTimeout(timer);
+  }, [fit, flow, palette, portrait]);
+  useEffect(() => {
+    if (
+      demo ||
+      (selected &&
+        selected !== "settings" &&
+        !g.nodes.some((n) => n.id === selected))
+    )
+      select("");
+  }, [g, selected, demo]);
+  function add(type: Kind, x?: number, y?: number) {
+    const box = document.querySelector(".board")!.getBoundingClientRect();
+    const p = flow.screenToFlowPosition({
+      x: x ?? box.x + box.width / 2 - 80,
+      y: y ?? box.y + box.height / 2 - 50,
+    });
+    if (portrait) Object.assign(p, { x: p.y / 0.76, y: p.x });
+    while (
+      g.nodes.some(
+        (n) => Math.abs(n.x - p.x) < 170 && Math.abs(n.y - p.y) < 120,
+      )
+    )
+      p.y += 150;
+    const id = crypto.randomUUID();
+    edit((a) => a.nodes.push(node(type, id, p.x, p.y)), x === undefined);
+    select(id);
+    if (innerWidth <= 920) toggle(false);
+  }
+  function change(copy = false) {
+    const ids = flow
+        .getNodes()
+        .filter((n) => n.selected)
+        .map((n) => n.id),
+      links = flow
+        .getEdges()
+        .filter((e) => e.selected)
+        .map((e) => e.id);
+    if (demo || (!ids.length && !links.length)) return;
+    edit((a) => {
+      if (copy) {
+        const map = new Map(ids.map((id) => [id, crypto.randomUUID()]));
+        a.nodes.push(
+          ...a.nodes
+            .filter((n) => map.has(n.id))
+            .map((n) => ({
+              ...n,
+              id: map.get(n.id)!,
+              x: n.x + 40,
+              y: n.y + 150,
+            })),
+        );
+        a.edges.push(
+          ...a.edges
+            .filter((e) => map.has(e.source) && map.has(e.target))
+            .map((e) => ({
+              source: map.get(e.source)!,
+              target: map.get(e.target)!,
+            })),
+        );
+      } else {
+        a.nodes = a.nodes.filter((n) => !ids.includes(n.id));
+        a.edges = a.edges.filter(
+          (e) =>
+            !ids.includes(e.source) &&
+            !ids.includes(e.target) &&
+            !links.includes(e.source + ">" + e.target),
+        );
+      }
+    }, copy);
+    select("");
+  }
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (
+        (e.target as Element).closest(
+          "input,select,textarea,[contenteditable],dialog",
+        ) ||
+        demo
+      )
+        return;
+      const k = e.key.toLowerCase(),
+        mod = e.ctrlKey || e.metaKey;
+      if (mod && k === "z") undo(e.shiftKey);
+      else if (mod && k === "d") change(true);
+      else if (k === "delete" || k === "backspace") change();
+      else if (k === "escape") select("");
+      else if (k === " " && !(e.target as Element).closest("button"))
+        set({ paused: !doc().paused });
+      else if (!mod && k === "f") flow.fitView();
+      else if (!mod && k === "r") reset();
+      else return;
+      e.preventDefault();
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+  return (
+    <div className="workspace flex min-h-0">
+      {palette && !demo && (
+        <aside className="palette">
+          <h3>Components</h3>
+          {kinds.map((type) => {
+            const Icon = icons[type];
+            return (
+              <button
+                key={type}
+                draggable
+                onDragStart={(e) => e.dataTransfer.setData("component", type)}
+                onClick={() => add(type)}
+              >
+                <Icon color={colors[type]} />
+                {type}
+                <GripVertical className="ml-auto" size={14} />
+              </button>
+            );
+          })}
+          <p>
+            Drag or click to add.
+            <br />
+            Connect ports to route.
+          </p>
+        </aside>
+      )}
+      <div className="flex flex-col min-w-0 flex-1">
+        <div
+          className="board relative flex-1 min-h-0"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            const type = e.dataTransfer.getData("component") as Kind;
+            if (!demo && kinds.includes(type)) add(type, e.clientX, e.clientY);
+          }}
+        >
+          <ReactFlow<Node<Item>>
+            key={String(portrait)}
+            defaultNodes={nodes}
+            defaultEdges={edges}
+            nodeTypes={types}
+            snapToGrid
+            snapGrid={[10, 10]}
+            minZoom={0.08}
+            deleteKeyCode={null}
+            nodesDraggable={!demo}
+            nodesConnectable={!demo}
+            elementsSelectable={!demo}
+            onPaneClick={() => select("")}
+            onNodeClick={(_, n) => !demo && select(n.id)}
+            onNodeDragStop={(_, __, list) =>
+              edit((a) =>
+                list.forEach((n) =>
+                  Object.assign(
+                    a.nodes.find((v) => v.id === n.id)!,
+                    portrait
+                      ? { x: n.position.y / 0.76, y: n.position.x }
+                      : n.position,
+                  ),
+                ),
+              )
+            }
+            onConnect={(e) => {
+              const problem = issue(g, e);
+              if (problem) notify(problem);
+              else
+                edit((a) =>
+                  a.edges.push({ source: e.source, target: e.target }),
+                );
+            }}
+            className="dark"
+          >
+            <Background gap={22} size={1.25} color="#343944" />
+            <Controls showInteractive={false} />
+            <MiniMap
+              pannable
+              zoomable
+              nodeColor="#53667f"
+              maskColor="#090b1099"
+            />
+          </ReactFlow>
+          <Flow />
+          {!demo && (
+            <div className="tools">
+              <button title="Components" onClick={() => toggle(!palette)}>
+                <PanelLeft />
+              </button>
+              <button title="Auto-layout" onClick={() => edit(layout, true)}>
+                <Workflow />
+                Layout
+              </button>
+              <button title="Duplicate" onClick={() => change(true)}>
+                <Copy />
+              </button>
+              <button title="Delete selection" onClick={() => change()}>
+                <Trash2 />
+              </button>
+            </div>
+          )}
+          {selected && !demo && (
+            <Inspector key={selected} id={selected} close={() => select("")} />
+          )}
+          {notice && <div role="alert">{notice}</div>}
+        </div>
+        <Transport settings={() => select("settings")} />
+      </div>
+    </div>
+  );
+}
+export default function Workspace() {
+  return (
+    <ReactFlowProvider>
+      <Editor />
+    </ReactFlowProvider>
+  );
+}

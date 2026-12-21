@@ -1,0 +1,1 @@
+Follow [OVERLOAD.md](OVERLOAD.md). Use npm ci, npm run dev, npm run typecheck, npm run lint, npm test, npm run test:e2e and npm run build. Keep simulation pure, telemetry separate from edits, and all traffic local. Preserve dark tokens and keyboard access. Update STATUS.md at milestones.
