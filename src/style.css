@@ -1,1 +1,45 @@
 @import "tailwindcss"; @import "@fontsource-variable/geist"; @import "@fontsource-variable/geist-mono"; :root{--panel:#101216;--line:#2A2E35;--card:#16191E;--mute:#949BA6;--blue:#60A5FA;--green:#34D399;--red:#F87171;--amber:#FBBF24;color:#F1F3F5;background:#0B0D10;font:14px "Geist Variable",sans-serif}
+body{margin:0;color-scheme:dark}main{height:100dvh;display:grid;grid-template-rows:60px 1fr auto}header,.transport,.strip,.health,.tools,.logo,button,.transport label{display:flex;align-items:center;gap:8px}
+header,.transport,footer,aside,dialog{background:var(--panel)}
+header{padding:0 18px;border-bottom:1px solid var(--line);gap:14px}
+.logo{font-size:21px;font-weight:750;letter-spacing:-1px;padding-right:22px;border-right:1px solid var(--line)}
+.logo i{width:25px;height:23px;background:repeating-linear-gradient(90deg,#858aff 0 6px,transparent 6px 9px);transform:skew(-20deg);margin:0 5px}
+button,select,input{font:inherit;border-radius:7px;padding:7px 10px;color:#cdd2dc;min-width:0}
+button,select{cursor:pointer;font-weight:500;justify-content:center;white-space:nowrap}
+button svg{width:17px;height:17px}
+button:hover,select:hover{background:#242832;color:white}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #818cf8}
+.primary,.primary:hover{background:#7377f5;color:white;padding:9px 15px;box-shadow:inset 0 1px #ffffff40}.primary:hover{background:#818cf8}
+.health{border-radius:22px;background:#12241f;padding:6px 11px;font-size:13px}
+.palette{width:190px;border-right:1px solid var(--line);padding:20px 12px}
+h3{color:var(--mute);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:650;margin:4px 6px 18px}
+.palette button{width:100%;justify-content:flex-start;font-size:13px;gap:10px;margin-bottom:8px;border:1px solid var(--line);background:var(--card);padding:12px 9px;cursor:grab}
+.palette button:hover{border-color:#595f72}.palette svg:last-child{color:#636974;width:13px}
+p,small,.strip,label{color:var(--mute)}p{font-size:13px;line-height:1.7;margin:18px 5px}
+.tools,.inspector,.drawer,[role=alert]{position:absolute;z-index:6;border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px #0004}
+.tools{top:16px;left:16px;background:var(--panel);padding:3px;gap:1px;font-size:13px}
+.inspector{right:10px;top:10px;bottom:10px;width:248px;overflow:auto;padding:14px}
+.inspector label{display:flex;align-items:center;justify-content:space-between;margin:12px 0;font-size:13px}
+.inspector label input{width:98px}.inspector>input{width:100%}
+input,select,.transport button:not(.primary){border:1px solid var(--line);background:#1b1f25}
+input{color:white}input[type=range]{padding:0;accent-color:#818cf8;flex:1;max-width:360px}
+[role=alert]{bottom:20px;left:30%;padding:12px;background:#3c2225}
+.nodecard{width:182px;background:var(--card);border:1px solid #373d47;border-radius:12px;padding:14px 13px 9px;box-shadow:0 6px 18px #0004}
+.nodecard strong{font-size:15px;font-weight:600}
+.selected .nodecard{outline:2px solid #818cf8}
+.nodecard button{padding:4px 2px;gap:3px;font-size:11px}.nodecard button svg{width:12px;height:12px}
+.nodecard>div:last-of-type,.nodecard>div:nth-last-child(2):has(small){min-height:22px}
+.nodecard .mono{margin-top:16px;font-size:13px}
+.mono,b,input[type=number],.strip{font-family:'Geist Mono Variable',monospace}
+.bar{height:4px;background:#30343d;border-radius:3px;overflow:hidden;margin:7px 0}.bar div{height:100%;transition:width .2s}
+.nodecard .react-flow__handle{width:11px;height:11px;border:2px solid #8191af;background:#181e2a;min-height:0!important}
+.board .react-flow{background:transparent;--xy-edge-stroke:#465875;--xy-edge-stroke-width:2;--xy-controls-button-background-color:#16191e;--xy-controls-button-color:#ddd;--xy-controls-button-border-color:#30343d;--xy-minimap-background-color:#171a20}
+.board .react-flow__minimap svg{width:130px;height:82px}
+.transport{padding:11px 18px;border-top:1px solid var(--line);gap:12px}
+.transport label{margin-left:12px;font-size:13px}.transport input[type=number]{width:102px}.transport .cache{margin-left:auto;color:#b2b6ff}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);border-block:1px solid var(--line)}
+.metrics section{padding:14px 22px 10px;border-right:1px solid var(--line);font-size:13px}
+.metrics b{font-size:22px;font-weight:550;letter-spacing:-1px}
+.metrics svg{width:100%;height:32px;margin-top:5px}
+.strip{gap:20px;padding:3px 16px;font-size:12px}.drawer{bottom:42px;left:10px;padding:10px;max-height:45vh;overflow:auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

@@ -81,7 +81,7 @@ export class Engine{
  for(const [id,v] of Object.entries(f.flows))sum.flows[id]=(sum.flows[id]||0)+v*scale
  for(const [id,m] of Object.entries(f.nodes)){
  const a=sum.nodes[id];if(!a)continue
- for(const key of Object.keys(m) as (keyof typeof m)[])a[key]+=m[key]*scale
+ for(const key of Object.keys(m) as (keyof typeof m)[])a[key]+=m[key]*scale*(key==="util"?0.02:1)
  a.depth=m.depth
  }
  }
