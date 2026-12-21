@@ -11,7 +11,7 @@ The dashed line shows demand. The dot matrix below the solid curve shows complet
 
 On phones, tap an API node to access Kill, Restore and Scale in the inspector. Drag the canvas to pan. Space pauses the simulation when the canvas background has focus. On a library heading, Space opens or closes the section.
 
-[Dark workspace](docs/review/v4/dark.png) · [Phone](docs/review/v4/phone.png) · [Design brief](DESIGN.md) · [Development handoff](handoff.md)
+[Watch the 23-second demo](docs/review/v4/demo.mp4) · [Dark workspace](docs/review/v4/dark.png) · [Phone](docs/review/v4/phone.png) · [Design brief](DESIGN.md) · [Development handoff](handoff.md)
 
 
 ## Run locally

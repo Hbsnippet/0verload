@@ -48,3 +48,5 @@ TEST_DIST="$hosted_dir" node --test server/*.test.mjs
 Use Chromium at /usr/bin/chromium or run npx playwright install chromium. Test identities are ephemeral. Keep the optional service private.
 
 - Final integration passed typecheck, ESLint, 35 Vitest tests, 11 Chromium tests against the static production bundle and 9 optional hosted tests. Static and hosted builds passed with dependency directive warnings. Confirmed hosted sign-in contrast in Chromium, reviewed both themes at four viewport sizes, and observed 100,000 simulated requests/s completed with zero backlog after cache recovery. Saved representative screenshots in docs/review/v4. Remaining work is packaging.
+
+- Packaged the redesign from 48342fb with the 23-second Chromium demo in docs/review/v4/demo.mp4. Verified the H.264 stream and inspected decoded frames of baseline, overload, theme switch and recovery. No push, merge or deploy. Next open the demo for owner review. If continuing from a downloaded source archive, use the bundled handoff and run npm ci first.
