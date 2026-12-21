@@ -5,7 +5,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  MarkerType,
+  ConnectionLineType,
   type Node,
   type Edge,
 } from "@xyflow/react";
@@ -76,15 +76,21 @@ function Editor() {
       })),
     [g.nodes, portrait],
   );
-  const edges = useMemo(
-    () =>
-      g.edges.map((e) => ({
-        ...e,
-        id: e.source + ">" + e.target,
-        markerEnd: { type: MarkerType.ArrowClosed, color: "var(--edge)" },
-      })),
-    [g.edges],
-  );
+  const edges = useMemo(() => {
+    const offline = new Set(
+      g.nodes
+        .filter((n) => n.down || g.outages?.includes(n.region ?? "East"))
+        .map((n) => n.id),
+    );
+    return g.edges.map((e) => ({
+      ...e,
+      id: e.source + ">" + e.target,
+      className:
+        offline.has(e.source) || offline.has(e.target) ? "disconnected" : "",
+      type: "smoothstep",
+      pathOptions: { borderRadius: 16, offset: 10 },
+    }));
+  }, [g.edges, g.nodes, g.outages]);
   useEffect(() => {
     const ids = flow
       .getNodes()
@@ -301,6 +307,7 @@ function Editor() {
             key={String(portrait)}
             defaultNodes={nodes}
             defaultEdges={edges}
+            connectionLineType={ConnectionLineType.SmoothStep}
             nodeTypes={types}
             snapToGrid
             snapGrid={[10, 10]}

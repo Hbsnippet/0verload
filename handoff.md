@@ -4,7 +4,7 @@ Work on v4-redesign, based on overnight at 23c0944. Read AGENTS.md, DESIGN.md an
 
 ## Current state
 
-V4.1 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
+V4.2 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
 
 No known blocking regression in the tested flows. Verification used Linux Chromium with simulated phone viewports. Physical touch devices, Firefox, Safari, live AI providers and public deployment were outside this review. Check those platforms before claiming support. See the last entry for results.
 
@@ -62,3 +62,9 @@ Use Chromium at /usr/bin/chromium or run npx playwright install chromium. Test i
 - V4.1 final checks passed. TypeScript, lint, 35 unit tests, 13 production Chromium tests, 9 hosted tests and both builds. Bundler issued dependency directive warnings. Checked chart history and undo/redo at 320, 390, 921 and 1440 px without overflow. Compared light and dark screenshots at 390, 1366, 1440 and 1920 px. Updated DESIGN.md and README. Next verify demo recording and package.
 
 - V4.1 ready for owner review. Verified decoded frames from the 1440 × 810 H.264 recording in docs/review/v4/demo.mp4 including the historical error peak at 21.5 seconds. No push, merge or deployment. Next review the recording and check physical devices or additional browsers if available.
+
+- V4.2 first build passed. Added slate dark surfaces and rounded orthogonal connectors with length-based dash sampling. Next inspect branch joints, high-DPI alignment and reduced motion.
+
+- V4.2 focused Chromium checks passed for high-DPI packet alignment, phone ports and drag-to-connect. Live speed changes now advance the previous dash position. Reduced motion and pause show arrows. Offline links use dashed strokes. Next finish full suite and recording.
+
+- V4.2 ready for review in docs/review/v4 with refreshed screenshots and a 24s recording. Lint, type checks, static and hosted builds, 35 unit tests, 9 backend tests and 13 Chromium workflows passed. Review both themes and check other browsers before release. No push, merge or deployment.

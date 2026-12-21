@@ -3,7 +3,7 @@
 A local system design playground. Build an architecture, overload its bottleneck and watch the effect of routing and capacity changes. [V1 brief](OVERLOAD.md) · [Progress](STATUS.md)
 ![Overload light workspace](docs/review/v4/light.png)
 
-## V4.1 workspace
+## V4.2 workspace
 
 The editor follows your system appearance until you press the sun or moon in the header. A manual choice stays in this browser under `overload.theme`. You can switch during a simulation. Scenario previews, shared diagrams and initial export settings follow the active theme. Override the export background independently in the export dialog.
 
@@ -80,7 +80,7 @@ On kill or deletion, resident work and flights targeting that node fail at the n
 
 Rates use the last simulated second or elapsed window during warm-up. Error percentage uses failed / (successful + failed) in that window. Failed count is cumulative. Utilization is processed rate divided by capacity, capped at 100%. Latency estimates use count-weighted nearest ranks over successful completion ages in the same window, including the final service tick. Empty percentiles show a dash. Charts retain 120 samples and the incident list retains 50 transitions.
 
-Canvas particles sample SVG edge paths and transform them into screen coordinates. Their density scales logarithmically with throughput, capped at 500 particles. Reduced motion freezes movement. The simulation runs independently of rendering.
+Routes use straight runs and rounded corners. A solid wire indicates a connected path. Dashed wires touch an offline node. Moving dashes follow sampled SVG paths, with speed based on the logarithm of throughput. Length determines spacing and the whole canvas has a budget of 500 dashes. Pausing or enabling reduced motion replaces moving dashes with stationary arrows on active routes. The simulation runs independently of rendering.
 
 ## Scope
 

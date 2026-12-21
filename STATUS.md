@@ -64,3 +64,9 @@ Recorded the owner’s references and preferences in [DESIGN.md](DESIGN.md) and 
 - V4.1 final checks passed. TypeScript, lint, 35 unit tests, 13 production Chromium tests, 9 hosted tests and both builds. Bundler issued dependency directive warnings. Checked chart history and undo/redo at 320, 390, 921 and 1440 px without overflow. Compared light and dark screenshots at 390, 1366, 1440 and 1920 px. Updated DESIGN.md and README. Next verify demo recording and package.
 
 - V4.1 ready for owner review. Verified decoded frames from the 1440 × 810 H.264 recording in docs/review/v4/demo.mp4 including the historical error peak at 21.5 seconds. No push, merge or deployment. Next review the recording and check physical devices or additional browsers if available.
+
+- V4.2 first build passed. Added slate dark surfaces and rounded orthogonal connectors with length-based dash sampling. Next inspect branch joints, high-DPI alignment and reduced motion.
+
+- V4.2 focused Chromium checks passed for high-DPI packet alignment, phone ports and drag-to-connect. Live speed changes now advance the previous dash position. Reduced motion and pause show arrows. Offline links use dashed strokes. Next finish full suite and recording.
+
+- V4.2 ready for review in docs/review/v4 with refreshed screenshots and a 24s recording. Lint, type checks, static and hosted builds, 35 unit tests, 9 backend tests and 13 Chromium workflows passed. Review both themes and check other browsers before release. No push, merge or deployment.

@@ -1,3 +1,4 @@
+import { getSmoothStepPath } from "@xyflow/react";
 import { documentSchema, type Graph } from "../schemas";
 import type { Snapshot } from "../engine";
 
@@ -28,17 +29,17 @@ export function diagram(
         "#191d25",
         "#566070",
         "#bcc2cc",
-        "#2d57bf",
+        "#6d8097",
         "#be3531",
       ]
     : [
-        "#141517",
-        "#202124",
-        "#f3f4f5",
-        "#b1b6bf",
+        "#0c0f14",
+        "#13171e",
+        "#eef2f8",
+        "#a1acbd",
         "#54575e",
-        "#a0bcff",
-        "#ff9087",
+        "#7387a2",
+        "#f68881",
       ];
   const w = 188,
     h = 102;
@@ -95,7 +96,7 @@ export function diagram(
   // when a browser fits the diagram into the small gallery preview.
   const pitch = compact ? 28 : 18;
   const radius = compact ? 1.9 : 1;
-  const dot = light ? "#bcc4d0" : "#454950";
+  const dot = light ? "#bcc4d0" : "#303a4a";
   const body = [
     `<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="${pitch}" height="${pitch}"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${radius}" fill="${dot}"/></pattern></defs>`,
     '<rect width="100%" height="100%" fill="' + bg + '"/>',
@@ -124,7 +125,6 @@ export function diagram(
       sy = a.y + h / 2,
       tx = b.x,
       ty = b.y + h / 2;
-    const c = Math.max(34, (tx - sx) / 2);
     const path =
       tx < sx
         ? "M" +
@@ -159,22 +159,14 @@ export function diagram(
           tx +
           " " +
           ty
-        : "M" +
-          sx +
-          " " +
-          sy +
-          " C" +
-          (sx + c) +
-          " " +
-          sy +
-          " " +
-          (tx - c) +
-          " " +
-          ty +
-          " " +
-          tx +
-          " " +
-          ty;
+        : getSmoothStepPath({
+            sourceX: sx,
+            sourceY: sy,
+            targetX: tx,
+            targetY: ty,
+            borderRadius: 16,
+            offset: 10,
+          })[0];
     body.push(
       '<path d="' +
         path +
@@ -190,7 +182,7 @@ export function diagram(
     const p = positions.get(n.id)!;
     const m = stats?.nodes[n.id];
     const unavailable = n.down || g.outages?.includes(n.region ?? "East");
-    const color = unavailable ? fault : line;
+    const color = unavailable ? fault : light ? "#2d57bf" : "#86adff";
     body.push(
       `<rect x="${p.x}" y="${p.y}" width="${w}" height="${h}" rx="11" fill="${card}" stroke="${unavailable ? fault : border}" stroke-width="${compact ? 2.5 : 1.25}"/>`,
       `<rect x="${p.x + 14}" y="${p.y + (compact ? 55 : 52)}" width="160" height="${compact ? 36 : 22}" rx="5" fill="${color}" fill-opacity=".08"/>`,

@@ -49,3 +49,9 @@ These details are starting points for visual review.
 The dotted background must stay visible in light and dark mode, including focus, replay, gallery previews and exports. Maintain a consistent screen-space dot radius and adapt the spacing to zoom. Match library, inspector and node icons using the same isometric SVG artwork. Distinguish a node's identity from its current health using a separate text label. Keep movement restrained and avoid glow.
 
 The dashboard separates current readings from window peaks. Opening a chart captures its sample window. Switching signal or scrubbing that window must never change the live simulation.
+
+## V4.2 dark workspace and routing
+
+Use ink, slate and cool gray surfaces to separate the dotted canvas, navigation and raised instruments. Keep light mode bright. Give traffic and state colors distinct jobs. In dark mode the utilization meter stays muted until there is a warning or fault.
+
+Connect ports with horizontal and vertical runs joined by rounded elbows. Keep comparable routes aligned. Use one short passing stroke on ordinary links. Advance the current position as load changes. Show a stationary direction cue on pause and with reduced motion. Use a broken line for offline links. Avoid glow and strings of dots that compete with the grid.

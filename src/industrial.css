@@ -22,22 +22,22 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #151619;
-  --panel: #202124;
-  --card: #292b2f;
-  --line: #393c41;
-  --hover: #35383e;
-  --ink: #f3f4f5;
-  --mute: #b1b6bf;
-  --edge: #8791a2;
-  --dot: #454953;
-  --blue: #a0bcff;
-  --brand: #385ec8;
-  --tint: #293651;
-  --green: #6fc79f;
-  --red: #ff9087;
-  --amber: #edb573;
-  --purple: #c0a7ed;
+  --canvas: #0c0f14;
+  --panel: #13171e;
+  --card: #1b202a;
+  --line: #282f3a;
+  --hover: #262e3b;
+  --ink: #eef2f8;
+  --mute: #a1acbd;
+  --edge: #687a92;
+  --dot: #303a4a;
+  --blue: #86adff;
+  --brand: #345ecb;
+  --tint: #1d304e;
+  --green: #62c69d;
+  --red: #f68881;
+  --amber: #ecb56c;
+  --purple: #b59cf4;
   --shadow: 0 2px 6px #0002, 0 8px 16px #0002;
 }
 dialog {
@@ -125,7 +125,7 @@ header button:not(.primary):hover {
 }
 .board .react-flow {
   --xy-edge-stroke: var(--edge);
-  --xy-edge-stroke-width: 1.4;
+  --xy-edge-stroke-width: 1.55;
   --xy-controls-button-background-color: var(--panel);
   --xy-controls-button-background-color-hover: var(--hover);
   --xy-minimap-background-color: var(--panel);
@@ -739,4 +739,82 @@ main {
   .library-foot {
     display: none;
   }
+}
+
+/* Recess the drawing surface and lift the instrument faces above it. */
+[data-theme="dark"] .nodecard {
+  background: #1b222d;
+  border-color: #374355;
+  box-shadow:
+    inset 0 1px 0 #ffffff08,
+    0 2px 3px #0003,
+    0 8px 20px #0002;
+}
+[data-theme="dark"] .module-foot {
+  background: #161c25;
+  border-color: #2b3441;
+}
+[data-theme="dark"] .nodecard .node-actions button {
+  background: #202936;
+  border-color: #354153;
+}
+[data-theme="dark"] .nodecard .node-actions button:hover {
+  background: var(--tint);
+}
+[data-theme="dark"] .nodecard:hover {
+  border-color: var(--edge);
+}
+[data-theme="dark"] .bar {
+  background: #323d4d;
+}
+[data-theme="dark"] .nodecard[data-state="Healthy"] .bar div {
+  background-color: #849cc1 !important;
+}
+[data-theme="dark"] .module-heading > svg,
+[data-theme="dark"] .palette button svg:first-child {
+  filter: saturate(1.2) brightness(0.93);
+}
+[data-theme="dark"] .tools,
+[data-theme="dark"] .board .react-flow__controls,
+[data-theme="dark"] .inspector {
+  background: var(--card);
+  border-color: #313a48;
+}
+[data-theme="dark"] .controls-panel .control-heading {
+  background: var(--card);
+}
+[data-theme="dark"] .controls-panel :is(input, select, .readings) {
+  background: var(--panel);
+}
+[data-theme="dark"] .telemetry .strip {
+  background: #10141a;
+}
+[data-theme="dark"] .transport .primary {
+  background: var(--tint);
+  color: var(--blue);
+  border: 1px solid #334969;
+}
+[data-theme="dark"] .transport .primary:hover {
+  background: var(--brand);
+  color: white;
+}
+.board .react-flow__edge-path,
+.board .react-flow__connection-path {
+  vector-effect: non-scaling-stroke;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nodecard .react-flow__handle {
+  background: var(--edge);
+  border: 2px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--edge);
+  width: 9px;
+  height: 9px;
+}
+.nodecard .react-flow__handle:hover {
+  box-shadow: 0 0 0 2px var(--blue);
+}
+.board .react-flow__edge.disconnected .react-flow__edge-path {
+  stroke-dasharray: 4 5;
+  opacity: 0.65;
 }
