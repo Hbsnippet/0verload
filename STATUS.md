@@ -1,0 +1,2 @@
+Plan: shell → simulation and conservation tests → editor and demo → persistence and controls → browser verification and documentation. Next: build shell.
+1. Shell, validated graph schema, presets and local fonts built successfully. Next: verify engine.

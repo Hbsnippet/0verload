@@ -1,0 +1,1 @@
+import './style.css'; import {createRoot} from 'react-dom/client'; import {preset} from './templates'; createRoot(document.getElementById('root')!).render(<main><header>Overload</header>{preset().nodes.map(n=><article key={n.id}>{n.name}</article>)}</main>)
