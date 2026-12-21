@@ -71,3 +71,16 @@ Canvas particles sample SVG edge paths and transform them into screen coordinate
 ## Scope
 
 This is a teaching model. It omits retries, response paths, cache warming, persistence of queued jobs across runs and correlated failures. A message queue uses a bounded FIFO with a dispatch rate. No background jobs run outside the browser. Documents support up to 64 nodes and 256 links. Dense graphs, very long delays or background-tab throttling can reduce real-time playback speed. Testing targets Chromium. Phone layouts use a compact chart strip.
+
+## Additional verification
+
+Use a loopback production preview for browser checks. After `npm run build`, start `npx vite preview --port 4192 --strictPort` and in another terminal run these checks.
+
+```sh
+PREVIEW_URL=http://localhost:4192 npm run test:e2e -- --workers=2
+node scripts/soak.mjs http://localhost:4192
+```
+
+The second command runs Chromium for just over two minutes at 4× simulated speed. It exercises overload, cache insertion, API loss, scale-out and restoration. It checks worker request accounting on each observed snapshot, then verifies the worker closes on navigation. Each JSON line includes post-GC page heap bytes, DOM counts, simulated milliseconds and cumulative traffic. Heap collection changes timing. Use this check for retention trends only, not animation performance.
+
+For opt-in hosted testing see [server setup](server/README.md). The hosted tests use temporary accounts, in-memory databases and intercepted provider responses. They require no external services.

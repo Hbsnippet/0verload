@@ -15,3 +15,12 @@ Exchange publications include labels and are readable by authenticated users of 
 Optional AI review requires `AI_ENDPOINT` (HTTPS chat completions URL), `AI_MODEL` and `AI_KEY` on the server. The confirmation sends only four aggregate numbers. The response can select a predefined issue backed by those numbers. No provider was contacted during development.
 
 Keep this development server private. Before any external operation, arrange secure identity lifecycle and rotation, TLS, backups, resource limits, retention and deletion policies, monitoring and abuse handling. The current single-process rate limits and polling model do not coordinate across hosts.
+
+To test hosted mode without replacing the static bundle, run the following from the repository root. The browser tests supply their own loopback service, accounts and in-memory database. No provider is needed.
+
+```sh
+VITE_HOSTED=1 npx vite build --outDir dist/hosted-test
+TEST_DIST="$PWD/dist/hosted-test" node --test server/*.test.mjs
+```
+
+This covers revision conflicts, template publishing and moderation, assignment submission and grading in separate browser contexts. The advisor contract tests intercept fetch locally and exercise malformed and unsupported responses. They do not establish compatibility with a live provider.

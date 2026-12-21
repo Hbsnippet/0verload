@@ -6,7 +6,7 @@ import { existsSync } from "node:fs";
 import { chromium, expect } from "@playwright/test";
 import { digest, service } from "./service.mjs";
 
-test("two contexts commit, follow, reconnect after conflict and revoke", async (t) => {
+async function setup(t) {
   const keys = [
     randomBytes(32).toString("hex"),
     randomBytes(32).toString("hex"),
@@ -14,6 +14,7 @@ test("two contexts commit, follow, reconnect after conflict and revoke", async (
   const users = keys.map((k, i) => ({
     alias: i ? "student" : "teacher",
     teacher: !i,
+    moderator: !i,
     hash: digest(k),
   }));
   const app = service({
@@ -60,7 +61,9 @@ test("two contexts commit, follow, reconnect after conflict and revoke", async (
         )
           errors.push(m.text());
       });
-      page.on("dialog", (d) => d.accept());
+      page.on("dialog", (d) =>
+        d.accept(d.type() === "prompt" ? "Check labels" : undefined),
+      );
       await page.goto(url);
       await page.getByLabel("Architecture name").waitFor();
       await open(page);
@@ -70,6 +73,10 @@ test("two contexts commit, follow, reconnect after conflict and revoke", async (
       return page;
     }),
   );
+  return { a, b, button, open, close, rename, panel, errors };
+}
+test("two contexts commit, follow, reconnect after conflict and revoke", async (t) => {
+  const { a, b, button, open, close, rename, panel, errors } = await setup(t);
   await button(a, "Create room").click();
   await button(a, "Invite editor").click();
   await b
@@ -85,6 +92,8 @@ test("two contexts commit, follow, reconnect after conflict and revoke", async (
   await close(a);
   await expect(a.getByLabel("Architecture name")).toHaveValue("Student edit");
   await close(b);
+  await b.mouse.move(410, 310);
+  await expect(a.locator(".ol-remote-cursor")).toContainText("student");
   await b.context().setOffline(true);
   await rename(b, "Local draft");
   await rename(a, "Teacher edit");
@@ -101,5 +110,57 @@ test("two contexts commit, follow, reconnect after conflict and revoke", async (
   await open(b);
   await button(a, "Revoke").click();
   await expect(panel(b)).toContainText("Access revoked");
+  assert.deepEqual(errors, []);
+});
+
+test("publish, update, fork, moderate and withdraw a template", async (t) => {
+  const { a, b, button, open, close, rename, panel, errors } = await setup(t);
+  await close(a);
+  await rename(a, "Sample topology");
+  await open(a);
+  await button(a, "Exchange").click();
+  await button(a, "Publish current").click();
+  await button(a, "Publish update").click();
+  await button(b, "Exchange").click();
+  await b.getByLabel("Search templates").fill("topology");
+  await button(b, "Search").click();
+  await expect(panel(b)).toContainText("teacher · v2");
+  await button(b, "Report").click();
+  await expect(panel(b)).toContainText("Report filed");
+  await button(b, "Fork").click();
+  await expect(b.getByLabel("Architecture name")).toHaveValue(
+    "Sample topology",
+  );
+  await button(a, "Search").click();
+  await expect(panel(a)).toContainText("Check labels");
+  await button(a, "Dismiss").click();
+  await button(a, "Unpublish").click();
+  await open(b);
+  await button(b, "Exchange").click();
+  await expect(panel(b).locator("fieldset")).toBeEnabled();
+  await expect(button(b, "Fork")).toHaveCount(0);
+  assert.deepEqual(errors, []);
+});
+
+test("student starter, submission and teacher grading", async (t) => {
+  const { a, b, button, open, panel, errors } = await setup(t);
+  await button(a, "Classroom").click();
+  await a.getByLabel("Student alias").fill("student");
+  await button(a, "Assign").click();
+  await expect(button(a, "Grade")).toBeDisabled();
+  await button(b, "Classroom").click();
+  await button(b, "Open starter").click();
+  await expect(b.getByLabel("Architecture name")).toHaveValue(
+    "Save the database",
+  );
+  await b.getByText("Insert cache", { exact: true }).click();
+  await open(b);
+  await button(b, "Classroom").click();
+  await button(b, "Submit graph").click();
+  await expect(panel(b)).toContainText("Submitted");
+  await expect(button(b, "Grade")).toHaveCount(0);
+  await button(a, "Classroom").click();
+  await button(a, "Grade").click();
+  await expect(panel(a)).toContainText("Practice score · 100/100");
   assert.deepEqual(errors, []);
 });

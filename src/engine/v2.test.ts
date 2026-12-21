@@ -193,3 +193,61 @@ test("illustrative cost separates node runtime, handled requests and transfer", 
   expect(v.cost.requests).toBeCloseTo((1000 + 960 + 880) / 1e6, 8);
   expect(v.cost.monthly).toBeCloseTo(v.cost.total * 3600 * 730);
 });
+
+test("database roles cannot bypass the regional endpoint cached by DNS", () => {
+  const { db, subject, run } = setup("DNS", 2);
+  subject.ttl = 500;
+  db[0].role = "primary";
+  db[1].role = "replica";
+  db[1].region = "West";
+  expect(run(10).nodes.d1.input).toBe(0);
+  db[0].down = true;
+  expect(run(8).nodes.d1.input).toBe(0);
+  expect(run().nodes.d1.input).toBe(1000);
+  db[0].down = false;
+  expect(run().nodes.d0.input).toBe(1000);
+});
+
+test("mixed failures, retries and topology edits drain all outstanding work", () => {
+  const replay = () => {
+    const { subject, db, g, e } = setup("Circuit breaker", 2);
+    Object.assign(g, {
+      rate: 100000,
+      reads: 84,
+      retries: 3,
+      budget: 25,
+      backoff: 100,
+      timeout: 1200,
+    });
+    subject.cooldown = 300;
+    db[0].region = "West";
+    db[1].region = "Europe";
+    const phases = [];
+    for (let tick = 0; tick < 600; tick++) {
+      if (tick === 100) g.outages = ["West"];
+      if (tick === 160) db[1].down = true;
+      if (tick === 200) {
+        g.edges.pop();
+        g.nodes.pop();
+      }
+      if (tick === 240) {
+        g.outages = [];
+        db[0].capacity = 120000;
+      }
+      if (tick === 500) g.rate = 0;
+      e.tick(g);
+      const s = e.snapshot(g);
+      expect(s.generated).toBe(s.success + s.failed + s.pending);
+      expect(s.attempts).toBe(s.generated + s.retries);
+      expect(s.retries).toBeLessThanOrEqual(s.generated * 0.25);
+      if (tick % 100 === 99) phases.push(s);
+    }
+    const end = phases.at(-1)!;
+    expect(end.pending).toBe(0);
+    expect(end.retries).toBeGreaterThan(0);
+    expect(end.failed).toBeGreaterThan(0);
+    expect(phases[4].ok).toBe(100000);
+    return phases;
+  };
+  expect(replay()).toEqual(replay());
+});

@@ -23,9 +23,18 @@ Local branch `overnight` from V1 `baeace3`. No push, merge, deployment or provid
 | Offline advisor | Verified | Isolated comparison, apply and undo |
 | Classroom files | Verified | Local assignment round trip and result download |
 | Hosted rooms | Verified locally | Node service tests plus two browser contexts, revision conflict and revocation |
-| Template exchange | Verified at service layer | Publication, attribution, version, search, permissions and moderation tests |
-| Hosted classroom | Verified at service layer | Private submission and role isolation tests |
-| AI adapter | Implemented, external verification pending | Disabled by default. No credentials configured or provider requests made. |
-| Final static gates | Verified | Typecheck, lint, 32 Vitest tests, production build and 9 Playwright tests passed. Dependency directive warnings during bundling. |
+| Template exchange | Verified in browser and service | Publication, attribution, version, search, permissions and moderation tests |
+| Hosted classroom | Verified in browser and service | Private submission and role isolation tests |
+| AI adapter | Offline contract verified, external verification pending | Disabled by default. No credentials configured or provider requests made. |
+| Final static gates | Verified | Typecheck, lint, 35 Vitest tests, production build and 9 Playwright tests passed. Dependency directive warnings during bundling. |
 
-Next action for review is to play docs/review/demo.mp4 and compare the baseline and final captures. See server/README.md for optional private configuration. Cross-browser, physical device, live provider and deployment testing remain outside this run.
+Review media is in [docs/review](docs/review/README.md). See server/README.md for optional private configuration. Cross-browser, physical device, live provider and deployment testing remain outside this run.
+
+## Follow-up audit from 8f894a4
+
+- Hosted exchange and classroom verified in two Chromium contexts with ephemeral identities. Added coverage in server/browser.test.mjs.
+- AI adapter verified offline with intercepted fetch responses, including invalid output and unsupported diagnoses. Live provider remains untested.
+- DNS with database roles fixed. A new regression reproduced cross-region reads before TTL expiry and passed after restricting role routing to selected destinations.
+- Both production builds passed. Nine static Chromium and nine hosted tests passed, including remote cursor visibility. Firefox and WebKit downloads were denied by the cloud network (HTTP 403).
+- Sustained load verified · 49,360,980 generated requests balanced across 1,237 observed snapshots. One worker during simulation and zero after navigation. See [raw samples](docs/review/soak.jsonl) and the rounding analysis in the review notes.
+- Next external verification · use a runner with Playwright Firefox and WebKit binaries and physical devices. Keep the provider disabled unless separately authorized.

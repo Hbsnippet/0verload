@@ -348,7 +348,10 @@ export class Engine {
       }
       const replicated = targets.some((e) => nodes.get(e.target)?.role);
       const databases = (role: string) =>
-        healthy.filter((e) => nodes.get(e.target)?.role === role);
+        targets.filter(
+          (e) =>
+            this.states.has(e.target) && nodes.get(e.target)?.role === role,
+        );
       const primaries = replicated ? databases("primary") : [],
         copies = replicated ? databases("replica") : [];
       this.resize(
