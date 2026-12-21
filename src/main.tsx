@@ -1,3 +1,4 @@
+import Header from "./components/Header"
 import '@xyflow/react/dist/style.css'
 import './style.css'
 import {createRoot} from 'react-dom/client'
@@ -17,7 +18,7 @@ function App(){
  sync();const off=useDoc.subscribe(sync);return()=>{off();w.terminate()}
  },[])
  return <MotionConfig reducedMotion="user"><main>
- <header><div className="logo"><i/>Overload</div><Health/>
+ <header><div className="logo"><i/>Overload</div><Header/><Health/>
  <motion.button whileTap={{scale:.96}} className="primary ml-auto" onClick={()=>demo(running)}><Play fill="currentColor"/>{running?'Exit demo':'Run demo'}</motion.button></header>
  <Workspace/><Telemetry/>
  </main></MotionConfig>

@@ -8,7 +8,7 @@ function setup(mode?:string){
 }
 test('bounded overload, balanced routing, cache recovery, failover and scaling',()=>{
  const {g,run}=setup();g.rate=100000
- const s=run(300);expect(s.depth).toBe(24000);expect(s.error).toBeGreaterThan(80);expect(s.nodes.a.input).toBe(50000)
+ const s=run(300);expect(s.nodes.d.util).toBeCloseTo(100);expect(s.depth).toBe(24000);expect(s.error).toBeGreaterThan(80);expect(s.nodes.a.input).toBe(50000)
  cache(g);const t=run(300);expect(t.nodes.d.input).toBeCloseTo(5000,-2);expect(t.depth).toBe(0)
  g.nodes[2].down=true;expect(run().nodes.b.input).toBe(100000)
  replica(g,'b');expect(run(200).error).toBe(0)
