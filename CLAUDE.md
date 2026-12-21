@@ -25,9 +25,9 @@ which live in AGENTS.md and are imported here:
   sessions, commit and push only to the session's own `claude/...` working
   branch, and only when the user asks. Never push to `main`, never merge,
   never deploy.
-- 21st.dev Magic is provided as a per-project connector (the 21st plugin in
-  claude.ai), not through a repo .mcp.json. It is an optional design helper
-  for development only. The app itself must keep working with no MCP server,
-  API key or external service, as OVERLOAD.md requires. Never write real keys
-  into files.
+- 21st.dev is set up for this project only, through the hosted MCP server in
+  .mcp.json. Its key comes from the `API_KEY_21ST` environment variable. It is
+  an optional design helper for development only. The app itself must keep
+  working with no MCP server, API key or external service, as OVERLOAD.md
+  requires. Never write real keys into files.
 - Never commit credentials, databases, `.env` files or student records.
