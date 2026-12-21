@@ -11,8 +11,8 @@ import "./polish.css";
 import { createRoot } from "react-dom/client";
 import { useEffect, useState } from "react";
 import { motion, MotionConfig } from "motion/react";
-import { Play } from "lucide-react";
-import { demo, useDoc, doc, receive } from "./stores";
+import { Play, X } from "lucide-react";
+import { demo, useDoc, doc, receive, set } from "./stores";
 import type { Command, Reply } from "./workers/run";
 import Workspace from "./components/Workspace";
 import { Health, Telemetry } from "./components/Telemetry";
@@ -31,14 +31,24 @@ function App() {
       type: "module",
     });
     function sync() {
-      const { id, g, paused } = doc();
-      w.postMessage({ id, g, paused } satisfies Command);
+      const { id, g, paused, spike } = doc();
+      w.postMessage({ id, g, paused, spike } satisfies Command);
     }
     w.onmessage = ({ data }: MessageEvent<Reply>) => {
-      if (data.id === doc().id) receive(data.s);
+      if (data.id !== doc().id) return;
+      if (data.finished && data.finished === doc().spike) set({ spike: 0 });
+      receive(data.s);
     };
     sync();
-    const off = useDoc.subscribe(sync);
+    const off = useDoc.subscribe((next, previous) => {
+      if (
+        next.g !== previous.g ||
+        next.id !== previous.id ||
+        next.paused !== previous.paused ||
+        next.spike !== previous.spike
+      )
+        sync();
+    });
     return () => {
       off();
       w.terminate();
@@ -61,7 +71,7 @@ function App() {
             className="primary ml-auto"
             onClick={() => demo(running)}
           >
-            <Play fill="currentColor" />
+            {running ? <X /> : <Play fill="currentColor" />}
             {running ? "Exit demo" : "Run demo"}
           </motion.button>
         </header>

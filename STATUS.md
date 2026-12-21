@@ -70,3 +70,9 @@ Recorded the owner’s references and preferences in [DESIGN.md](DESIGN.md) and 
 - V4.2 focused Chromium checks passed for high-DPI packet alignment, phone ports and drag-to-connect. Live speed changes now advance the previous dash position. Reduced motion and pause show arrows. Offline links use dashed strokes. Next finish full suite and recording.
 
 - V4.2 ready for review in docs/review/v4 with refreshed screenshots and a 24s recording. Lint, type checks, static and hosted builds, 35 unit tests, 9 backend tests and 13 Chromium workflows passed. Review both themes and check other browsers before release. No push, merge or deployment.
+
+- V4.3 changed Spike to a transient five-second worker override so pause, reset and autosave preserve baseline demand. Pending browser regression checks and incident UI.
+
+- V4.3 added a pressure shortcut and five replay stages. Chromium screenshots showed a collision with the first node on phones and short landscape screens. Moved progress to unused mobile toolbar space and hid it on short wide screens. Pending second visual pass and full verification.
+
+- V4.3 ready for local review. Typecheck, lint, static and hosted builds, 35 unit tests, 9 backend tests and 15 Chromium workflows passed. Confirmed 100k simulated rps with zero errors after cache recovery in the default read-only workload. Second replay pass checked 390×844, 844×390, 768×1024 and 1366×768. Video excerpt and screenshots in docs/review/v4. Next verify Safari, Firefox and physical phones. No push or deployment.

@@ -3,7 +3,11 @@
 A local system design playground. Build an architecture, overload its bottleneck and watch the effect of routing and capacity changes. [V1 brief](OVERLOAD.md) · [Progress](STATUS.md)
 ![Overload light workspace](docs/review/v4/light.png)
 
-## V4.2 workspace
+## V4.3 workspace
+
+On wide canvases, select the live reading in the upper right to inspect the service under pressure. It prioritizes dropped attempts per second, offline nodes, queue depth and current utilization in that order. This is a triage shortcut. An upstream timeout or a downstream outage can explain a local symptom.
+
+**Run demo** walks through baseline traffic, a surge, caching, an API outage and scaling. Each segment follows the simulation clock. Short landscape windows retain the captions and omit the stage bar.
 
 The editor follows your system appearance until you press the sun or moon in the header. A manual choice stays in this browser under `overload.theme`. You can switch during a simulation. Scenario previews, shared diagrams and initial export settings follow the active theme. Override the export background independently in the export dialog.
 
@@ -56,7 +60,7 @@ Click **Run demo**. Exit returns to the previous graph and pause setting with fr
 
 Drag components onto the board or click to add. Connect output to input, left to right on desktop or top to bottom on phones. Select a node to configure it. The sliders button opens simulation settings. Shift-drag to select a group. Delete removes selected nodes and edges. Ctrl/Cmd+D duplicates selected nodes with internal links. Ctrl/Cmd+Z undoes edits, Shift redoes. Space toggles pause, R resets the run, F fits the graph, Escape closes the inspector. The keyboard button lists shortcuts. Use Layout to arrange by depth. On small screens pinch or zoom to work on individual cards.
 
-Spike raises load for five wall-clock seconds. Speed changes simulated time. Read percentage determines the write complement. The async preset shows queue admission separately from worker completion. The inspector reports live admission and cache hit rates. The bottom drawer lists health transitions.
+Spike raises demand to 100,000 rps for five simulated seconds. Pause freezes it. Stop, reset or a manual rate change cancels it. The temporary rate stays out of saved projects and undo history. Speed changes simulated time. Read percentage determines the write complement. The async preset shows queue admission separately from worker completion. The inspector reports live admission and cache hit rates. The bottom drawer lists health transitions.
 
 The browser stores the most recent version-2 graph and settings locally, including node outages. Export JSON to back up work. Imports validate structure, numeric limits, IDs, endpoint types and acyclicity before confirmation. Presets and imports replace the current document and reset telemetry. Editing history is memory-only and limited to 60 snapshots. Simulation time does not rewind on undo.
 

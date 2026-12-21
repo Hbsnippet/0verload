@@ -55,3 +55,9 @@ The dashboard separates current readings from window peaks. Opening a chart capt
 Use ink, slate and cool gray surfaces to separate the dotted canvas, navigation and raised instruments. Keep light mode bright. Give traffic and state colors distinct jobs. In dark mode the utilization meter stays muted until there is a warning or fault.
 
 Connect ports with horizontal and vertical runs joined by rounded elbows. Keep comparable routes aligned. Use one short passing stroke on ordinary links. Advance the current position as load changes. Show a stationary direction cue on pause and with reduced motion. Use a broken line for offline links. Avoid glow and strings of dots that compete with the grid.
+
+## V4.3 incident review
+
+Use the top right of a wide canvas for one live service reading. Keep the location stable as the service changes. Show the symptom, service name and a value where useful. The action opens the existing inspector. Hide the shortcut while editing, in focus mode and on narrow canvases.
+
+Give the replay five time-based segments. Use the free toolbar slot on phones and retain the transport caption at all sizes. Test at 844 × 390 as well as portrait. Keep playback and temporary load controls outside persisted graph edits.

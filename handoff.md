@@ -4,7 +4,7 @@ Work on v4-redesign, based on overnight at 23c0944. Read AGENTS.md, DESIGN.md an
 
 ## Current state
 
-V4.2 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
+V4.3 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
 
 No known blocking regression in the tested flows. Verification used Linux Chromium with simulated phone viewports. Physical touch devices, Firefox, Safari, live AI providers and public deployment were outside this review. Check those platforms before claiming support. See the last entry for results.
 
@@ -68,3 +68,9 @@ Use Chromium at /usr/bin/chromium or run npx playwright install chromium. Test i
 - V4.2 focused Chromium checks passed for high-DPI packet alignment, phone ports and drag-to-connect. Live speed changes now advance the previous dash position. Reduced motion and pause show arrows. Offline links use dashed strokes. Next finish full suite and recording.
 
 - V4.2 ready for review in docs/review/v4 with refreshed screenshots and a 24s recording. Lint, type checks, static and hosted builds, 35 unit tests, 9 backend tests and 13 Chromium workflows passed. Review both themes and check other browsers before release. No push, merge or deployment.
+
+- V4.3 changed Spike to a transient five-second worker override so pause, reset and autosave preserve baseline demand. Pending browser regression checks and incident UI.
+
+- V4.3 added a pressure shortcut and five replay stages. Chromium screenshots showed a collision with the first node on phones and short landscape screens. Moved progress to unused mobile toolbar space and hid it on short wide screens. Pending second visual pass and full verification.
+
+- V4.3 ready for local review. Typecheck, lint, static and hosted builds, 35 unit tests, 9 backend tests and 15 Chromium workflows passed. Confirmed 100k simulated rps with zero errors after cache recovery in the default read-only workload. Second replay pass checked 390×844, 844×390, 768×1024 and 1366×768. Video excerpt and screenshots in docs/review/v4. Next verify Safari, Firefox and physical phones. No push or deployment.

@@ -30,7 +30,11 @@ export default function Header({ open }: { open: (m: Panel) => void }) {
   };
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && document.body.classList.contains("focus"))
+      if (
+        e.key === "Escape" &&
+        !document.querySelector("dialog[open], .inspector") &&
+        document.body.classList.contains("focus")
+      )
         focusMode();
       if (
         !demo &&
@@ -82,7 +86,7 @@ export default function Header({ open }: { open: (m: Panel) => void }) {
   return (
     <>
       {demo ? (
-        <strong className="mr-auto">Incident replay</strong>
+        <strong className="replay-title mr-auto">Incident replay</strong>
       ) : (
         <>
           <input

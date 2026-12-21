@@ -1,3 +1,4 @@
+import { Chapters, Signal } from "./Signal";
 import { transit } from "../engine";
 import {
   Controls,
@@ -365,6 +366,7 @@ function Editor() {
             />
           </ReactFlow>
           <Flow />
+          {demo ? <Chapters /> : !selected && <Signal inspect={select} />}
           {route && dest && (
             <div className="route">
               → {dest.name} · {Math.round(rate || 0).toLocaleString()} rps ·{" "}

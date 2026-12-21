@@ -14,6 +14,7 @@ test("demo and restore", async ({ page: p }) => {
   await p.getByLabel("Architecture name").fill("Mine");
   await p.getByLabel("Architecture name").press("Enter");
   await p.getByRole("button", { name: "Run demo" }).click();
+  await expect(p.locator(".chapters [aria-current]")).toContainText("Baseline");
   await expect(p.locator(".metrics")).toContainText("24,000", {
     timeout: 15000,
   });
@@ -27,6 +28,7 @@ test("demo and restore", async ({ page: p }) => {
     timeout: 16000,
   });
   await expect(p.getByText(/demo complete/)).toBeVisible({ timeout: 15000 });
+  await expect(p.locator(".chapters .done")).toHaveCount(5);
   await p.getByRole("button", { name: "Compare windows" }).click();
   await expect(p.locator(".replay-results")).toContainText(
     "12,000 → 100,000 rps",
@@ -282,4 +284,38 @@ test("inspect a pinned metric window while simulation advances", async ({
   expect(await slider.getAttribute("max")).toBe(max);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+test("spikes stay temporary during pause, reset and reload", async ({
+  page,
+}) => {
+  const demand = page.getByLabel("Traffic (rps)", { exact: true });
+  await page.getByTitle("Pause", { exact: true }).click();
+  await page.getByText("Spike", { exact: true }).click();
+  await page.waitForTimeout(5100);
+  await expect(demand).toHaveValue("100000");
+  await page.getByTitle("Reset", { exact: true }).click();
+  await expect(demand).toHaveValue("1000");
+  await page.getByText("Spike", { exact: true }).click();
+  await page.getByLabel("Architecture name").fill("Spike test");
+  await page.keyboard.press("Enter");
+  await page.reload();
+  await expect(demand).toHaveValue("1000");
+  await expect(page.getByLabel("Architecture name")).toHaveValue("Spike test");
+});
+
+test("find the dropping service and inspect it during a spike", async ({
+  page,
+}) => {
+  await page.getByText("Spike", { exact: true }).click();
+  const signal = page.locator(".signal");
+  await expect(signal).toContainText("Dropping");
+  await expect(signal).toContainText("Database");
+  await signal.click();
+  await expect(page.locator(".inspector")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByTitle("End spike").click();
+  await expect(page.getByLabel("Traffic (rps)", { exact: true })).toHaveValue(
+    "1000",
+  );
 });
