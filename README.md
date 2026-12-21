@@ -3,15 +3,19 @@
 A local system design playground. Build an architecture, overload its bottleneck and watch the effect of routing and capacity changes. [V1 brief](OVERLOAD.md) · [Progress](STATUS.md)
 ![Overload light workspace](docs/review/v4/light.png)
 
-## V4 workspace
+## V4.1 workspace
 
 The editor follows your system appearance until you press the sun or moon in the header. A manual choice stays in this browser under `overload.theme`. You can switch during a simulation. Scenario previews, shared diagrams and initial export settings follow the active theme. Override the export background independently in the export dialog.
+
+The dot grid follows the camera in both themes, including focus mode and replay. The zoom percentage resets the view to 100% zoom. Fit brings the whole graph into view. The canvas toolbar includes undo and redo for graph edits.
+
+Select a chart or focus it and press Enter to open [Metric history](docs/review/v4/history.png). This captures the visible time window while the simulation continues. Switch between signals and move the slider with the arrow keys to compare readings at one instant. Press Escape to return to live data.
 
 The dashed line shows demand. The dot matrix below the solid curve shows completed throughput. Hover to read the same instant across charts. Try **Spike** to fill the database queue, or hold demand at 100,000 requests/s and press **Insert cache**. A temporarily higher completion rate as the queue drains reflects work left over from earlier samples.
 
 On phones, tap an API node to access Kill, Restore and Scale in the inspector. Drag the canvas to pan. Space pauses the simulation when the canvas background has focus. On a library heading, Space opens or closes the section.
 
-[Watch the 23-second demo](docs/review/v4/demo.mp4) · [Dark workspace](docs/review/v4/dark.png) · [Phone](docs/review/v4/phone.png) · [Design brief](DESIGN.md) · [Development handoff](handoff.md)
+[Watch the demo](docs/review/v4/demo.mp4) · [Dark workspace](docs/review/v4/dark.png) · [Phone](docs/review/v4/phone.png) · [Design brief](DESIGN.md) · [Development handoff](handoff.md)
 
 
 ## Run locally

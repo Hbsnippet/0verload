@@ -4,7 +4,7 @@ Work on v4-redesign, based on overnight at 23c0944. Read AGENTS.md, DESIGN.md an
 
 ## Current state
 
-V4 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
+V4.1 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
 
 No known blocking regression in the tested flows. Verification used Linux Chromium with simulated phone viewports. Physical touch devices, Firefox, Safari, live AI providers and public deployment were outside this review. Check those platforms before claiming support. See the last entry for results.
 
@@ -23,6 +23,10 @@ No known blocking regression in the tested flows. Verification used Linux Chromi
 - A new test exposed React Flow intercepting Space. Disabled its redundant pan shortcut and verified keyboard expansion in isolation. Moved the theme stylesheet after telemetry to resolve cascading layout conflicts. Confirmed no document overflow at 320, 360, 390, 921 and 1024 px. Next run all final checks.
 
 ## Where to continue
+
+- The V4.1 grid is in src/components/CanvasGrid.tsx. Its pitch adapts to zoom. Preview and export grids live in src/portable/render.ts. Keep these visually consistent.
+- src/components/ModuleMark.tsx holds 14 SVG illustrations shared by the palette, inspector and nodes. Avoid transforms on the node wrapper during initial measurement so the ports align.
+- The Detail component in src/components/Telemetry.tsx holds the captured sample window as live data advances. Preserve the immutable history updates in src/stores/index.ts.
 
 - The visual brief is in DESIGN.md. The theme is set in src/components/Theme.tsx and stored locally under overload.theme. Keep src/industrial.css last in src/main.tsx so responsive overrides follow the telemetry rules.
 - src/components/Nodes.tsx and src/renderer/Flow.tsx control cards and particles. The React Flow handles also use the nodrag class. Hide only node-actions at small sizes. Phone users can tap a card for full controls.
@@ -50,3 +54,11 @@ Use Chromium at /usr/bin/chromium or run npx playwright install chromium. Test i
 - Final integration passed typecheck, ESLint, 35 Vitest tests, 11 Chromium tests against the static production bundle and 9 optional hosted tests. Static and hosted builds passed with dependency directive warnings. Confirmed hosted sign-in contrast in Chromium, reviewed both themes at four viewport sizes, and observed 100,000 simulated requests/s completed with zero backlog after cache recovery. Saved representative screenshots in docs/review/v4. Remaining work is packaging.
 
 - Packaged the redesign from 48342fb with the 23-second Chromium demo in docs/review/v4/demo.mp4. Verified the H.264 stream and inspected decoded frames of baseline, overload, theme switch and recovery. No push, merge or deploy. Next open the demo for owner review. If continuing from a downloaded source archive, use the bundled handoff and run npm ci first.
+
+- V4.1 visual pass on v4-redesign. Added a camera-aligned dot grid, 14 isometric SVG module marks, new inspector and card styling, undo and redo controls, zoom readout, telemetry and export grids. Production build passed. Next inspect both themes and run regression checks.
+
+- V4.1 review found crowded mobile dots and a transform affecting port alignment. Adjusted spacing and entrance animation. Added keyboard-accessible metric history with a pinned time window. Build and lint passed. Next run new tests and inspect current screenshots.
+
+- V4.1 final checks passed. TypeScript, lint, 35 unit tests, 13 production Chromium tests, 9 hosted tests and both builds. Bundler issued dependency directive warnings. Checked chart history and undo/redo at 320, 390, 921 and 1440 px without overflow. Compared light and dark screenshots at 390, 1366, 1440 and 1920 px. Updated DESIGN.md and README. Next verify demo recording and package.
+
+- V4.1 ready for owner review. Verified decoded frames from the 1440 × 810 H.264 recording in docs/review/v4/demo.mp4 including the historical error peak at 21.5 seconds. No push, merge or deployment. Next review the recording and check physical devices or additional browsers if available.

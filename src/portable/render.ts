@@ -67,6 +67,7 @@ export function diagram(
     size = 14,
     color = text,
     max = 0,
+    weight = 400,
   ) => {
     const fit =
       max && value.length * size * 0.63 > max
@@ -79,6 +80,8 @@ export function diagram(
       y +
       '" font-size="' +
       size +
+      '" font-weight="' +
+      weight +
       '" fill="' +
       color +
       '"' +
@@ -88,9 +91,16 @@ export function diagram(
       "</text>"
     );
   };
+  // Scale a single SVG pattern for thumbnails. Dense grids otherwise disappear
+  // when a browser fits the diagram into the small gallery preview.
+  const pitch = compact ? 28 : 18;
+  const radius = compact ? 1.9 : 1;
+  const dot = light ? "#bcc4d0" : "#454950";
   const body = [
+    `<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="${pitch}" height="${pitch}"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${radius}" fill="${dot}"/></pattern></defs>`,
     '<rect width="100%" height="100%" fill="' + bg + '"/>',
-    compact ? "" : label(g.name, 42, 45, 21, text, width - 84),
+    `<rect y="77" width="100%" height="${height - 77 - (stats ? 67 : 0)}" fill="url(#grid)"/>`,
+    compact ? "" : label(g.name, 42, 45, 21, text, width - 84, 650),
     label(
       num(g.rate) +
         " rps   ·   " +
@@ -182,33 +192,23 @@ export function diagram(
     const unavailable = n.down || g.outages?.includes(n.region ?? "East");
     const color = unavailable ? fault : line;
     body.push(
-      '<rect x="' +
-        p.x +
-        '" y="' +
-        p.y +
-        '" width="' +
-        w +
-        '" height="' +
-        h +
-        '" rx="12" fill="' +
-        card +
-        '" stroke="' +
-        border +
-        '"/>',
+      `<rect x="${p.x}" y="${p.y}" width="${w}" height="${h}" rx="11" fill="${card}" stroke="${unavailable ? fault : border}" stroke-width="${compact ? 2.5 : 1.25}"/>`,
+      `<rect x="${p.x + 14}" y="${p.y + (compact ? 55 : 52)}" width="160" height="${compact ? 36 : 22}" rx="5" fill="${color}" fill-opacity=".08"/>`,
       ...(compact
         ? [
-            label(n.name, p.x + 14, p.y + 43, 27, text, 160),
+            label(n.name, p.x + 14, p.y + 39, 25, text, 160, 600),
             label(
               unavailable ? "Offline" : num(n.capacity) + " rps",
-              p.x + 14,
-              p.y + 78,
+              p.x + 21,
+              p.y + 80,
               21,
               color,
-              160,
+              146,
+              550,
             ),
           ]
         : [
-            label(n.name, p.x + 14, p.y + 24, 15, text, 160),
+            label(n.name, p.x + 14, p.y + 24, 15, text, 160, 600),
             label(
               n.type + (n.region ? " · " + n.region : ""),
               p.x + 14,
@@ -219,11 +219,12 @@ export function diagram(
             ),
             label(
               unavailable ? "Offline" : num(n.capacity) + " rps capacity",
-              p.x + 14,
+              p.x + 21,
               p.y + 67,
               13,
               color,
-              160,
+              146,
+              550,
             ),
             label(
               m

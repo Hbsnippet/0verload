@@ -56,3 +56,11 @@ Recorded the owner’s references and preferences in [DESIGN.md](DESIGN.md) and 
 - Final integration passed typecheck, ESLint, 35 Vitest tests, 11 Chromium tests against the static production bundle and 9 optional hosted tests. Static and hosted builds passed with dependency directive warnings. Confirmed hosted sign-in contrast in Chromium, reviewed both themes at four viewport sizes, and observed 100,000 simulated requests/s completed with zero backlog after cache recovery. Saved representative screenshots in docs/review/v4. Remaining work is packaging.
 
 - Packaged the redesign from 48342fb with the 23-second Chromium demo in docs/review/v4/demo.mp4. Verified the H.264 stream and inspected decoded frames of baseline, overload, theme switch and recovery. No push, merge or deploy. Next open the demo for owner review. If continuing from a downloaded source archive, use the bundled handoff and run npm ci first.
+
+- V4.1 visual pass on v4-redesign. Added a camera-aligned dot grid, 14 isometric SVG module marks, new inspector and card styling, undo and redo controls, zoom readout, telemetry and export grids. Production build passed. Next inspect both themes and run regression checks.
+
+- V4.1 review found crowded mobile dots and a transform affecting port alignment. Adjusted spacing and entrance animation. Added keyboard-accessible metric history with a pinned time window. Build and lint passed. Next run new tests and inspect current screenshots.
+
+- V4.1 final checks passed. TypeScript, lint, 35 unit tests, 13 production Chromium tests, 9 hosted tests and both builds. Bundler issued dependency directive warnings. Checked chart history and undo/redo at 320, 390, 921 and 1440 px without overflow. Compared light and dark screenshots at 390, 1366, 1440 and 1920 px. Updated DESIGN.md and README. Next verify demo recording and package.
+
+- V4.1 ready for owner review. Verified decoded frames from the 1440 × 810 H.264 recording in docs/review/v4/demo.mp4 including the historical error peak at 21.5 seconds. No push, merge or deployment. Next review the recording and check physical devices or additional browsers if available.

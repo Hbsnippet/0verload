@@ -294,15 +294,6 @@ body.focus main {
 body.focus .recording button {
   background: var(--panel);
 }
-.nodecard > div.flex:first-of-type > svg,
-.nodecard > div.flex.gap-2 > svg {
-  background: color-mix(in srgb, currentColor 10%, transparent);
-  padding: 5px;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  flex: none;
-}
 .nodecard .mono {
   margin-top: 10px;
 }

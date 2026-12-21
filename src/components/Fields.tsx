@@ -1,3 +1,4 @@
+import { ModuleMark } from "./ModuleMark";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   X,
@@ -571,7 +572,10 @@ export function Inspector({ id, close }: { id: string; close: () => void }) {
       }}
     >
       <div className="control-heading">
-        <h3>{n?.type || "Simulation"}</h3>
+        <h3>
+          {n && <ModuleMark type={n.type} size={25} />}
+          {n?.type || "Simulation"}
+        </h3>
         <button title="Close" onClick={close}>
           <X size={16} />
         </button>

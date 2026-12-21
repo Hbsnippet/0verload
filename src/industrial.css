@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  --canvas: #f4f5f7;
+  --canvas: #f6f7f9;
   --panel: #fff;
   --card: #f5f6f8;
   --line: #dce0e6;
@@ -8,7 +8,7 @@
   --ink: #191d25;
   --mute: #566070;
   --edge: #78849a;
-  --dot: #d3d8e0;
+  --dot: #bfc6d2;
   --blue: #2d57bf;
   --brand: #2e55bc;
   --tint: #eaf0ff;
@@ -22,7 +22,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #141517;
+  --canvas: #151619;
   --panel: #202124;
   --card: #292b2f;
   --line: #393c41;
@@ -30,7 +30,7 @@
   --ink: #f3f4f5;
   --mute: #b1b6bf;
   --edge: #8791a2;
-  --dot: #34363a;
+  --dot: #454953;
   --blue: #a0bcff;
   --brand: #385ec8;
   --tint: #293651;
@@ -145,8 +145,8 @@ header button:not(.primary):hover {
 .nodecard {
   background: var(--panel);
   box-shadow: var(--shadow);
-  border-radius: 11px;
-  padding: 12px;
+  border-radius: 13px;
+  padding: 12px 13px 0;
   border: 1px solid color-mix(in srgb, var(--edge) 38%, var(--panel));
 }
 .nodecard strong {
@@ -156,22 +156,13 @@ header button:not(.primary):hover {
 .nodecard .led {
   box-shadow: none;
 }
-.module-icon {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
-  display: grid;
-  place-items: center;
-  flex: none;
-  color: var(--panel);
-}
 .nodecard .reading,
 .metrics b {
   font-family: "Inter Variable", sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .nodecard .reading {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 570;
   letter-spacing: -0.045em;
 }
@@ -281,7 +272,7 @@ header button:not(.primary):hover {
   @keyframes seat {
     from {
       opacity: 0.35;
-      transform: translateY(4px);
+      filter: grayscale(0.6);
     }
   }
   @keyframes pulseFault {
@@ -495,5 +486,257 @@ main {
   }
   .workspace .transport button {
     gap: 4px;
+  }
+}
+
+/* The canvas follows the camera at every zoom level. */
+.canvas-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: var(--canvas);
+  background-image: radial-gradient(
+    circle,
+    var(--dot) 0.85px,
+    transparent 1.25px
+  );
+}
+.board .react-flow {
+  --xy-background-color: var(--canvas);
+}
+.board .react-flow__controls {
+  padding: 3px;
+  align-items: center;
+  display: flex;
+  flex-direction: row;
+  gap: 2px;
+}
+.board .react-flow__controls-button {
+  border: 0;
+  border-radius: 6px;
+  color: var(--mute);
+}
+.board .react-flow__controls-button svg {
+  width: 13px;
+  height: 13px;
+}
+.board .react-flow__controls .zoom-readout {
+  width: 52px;
+  padding: 0;
+  font-size: 12px;
+  order: 1;
+}
+.board .react-flow__controls-zoomout {
+  order: 0;
+}
+.board .react-flow__controls-zoomin {
+  order: 2;
+}
+.board .react-flow__controls-fitview {
+  order: 3;
+}
+.tools button[aria-pressed="true"] {
+  color: var(--blue);
+  background: var(--tint);
+}
+.tool-rule {
+  height: 18px;
+  width: 1px;
+  background: var(--line);
+  margin: 0 4px;
+}
+.tools button:disabled {
+  opacity: 0.42;
+}
+.module-heading {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.module-heading > div {
+  min-width: 0;
+}
+.nodecard .module-heading strong {
+  display: block;
+  font-weight: 640;
+  letter-spacing: -0.035em;
+  line-height: 19px;
+}
+.nodecard .module-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  font-weight: 510;
+  font-size: 11px;
+}
+.nodecard .module-state .led {
+  margin: 0;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+}
+.nodecard .reading {
+  margin-top: 9px;
+}
+.nodecard .bar {
+  margin: 6px 0 11px;
+  height: 6px;
+}
+.nodecard .module-foot {
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 65%, var(--panel));
+  border-radius: 0 0 12px 12px;
+  margin-inline: -13px;
+  padding: 0 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 34px;
+}
+.module-foot small:last-child {
+  font-weight: 540;
+  color: var(--ink);
+}
+.nodecard .module-foot small {
+  font-size: 11px;
+}
+.nodecard .node-actions {
+  width: 100%;
+  gap: 5px;
+}
+.nodecard .node-actions button {
+  flex: 1;
+  gap: 5px;
+  background: var(--panel);
+  font-weight: 530;
+}
+.nodecard .node-actions button:hover {
+  background: var(--tint);
+  color: var(--blue);
+}
+.nodecard .node-actions button:first-child:hover {
+  color: var(--red);
+}
+.nodecard .node-actions svg {
+  display: block;
+}
+.nodecard .react-flow__handle {
+  border-width: 1.6px;
+}
+.nodecard:hover {
+  border-color: var(--edge);
+}
+.nodecard .bar div {
+  background-image: linear-gradient(transparent, #0001);
+}
+.palette h3,
+.controls-panel .control-heading h3 {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.controls-panel .control-heading h3 {
+  font-size: 15px;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+.palette h3 svg {
+  color: var(--mute);
+}
+.palette details button {
+  font-weight: 510;
+  padding-block: 8px;
+  letter-spacing: -0.012em;
+}
+.palette summary {
+  font-size: 11px;
+  font-weight: 620;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+.library-foot {
+  font:
+    11px "Geist Mono Variable",
+    monospace;
+  color: var(--mute);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 24px;
+  padding: 15px 4px 0;
+  border-top: 1px solid var(--line);
+}
+.library-foot span + span:before {
+  content: "/";
+  padding-right: 12px;
+  color: var(--edge);
+}
+@media (min-width: 1101px) {
+  .palette {
+    width: 223px;
+  }
+  .palette .library-foot {
+    margin-top: auto;
+  }
+  .palette {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .palette details:last-of-type {
+    padding-bottom: 14px;
+  }
+  header .logo {
+    width: 205px;
+    padding: 0;
+  }
+  header .name {
+    width: 148px;
+  }
+  header .command {
+    margin-right: 12px;
+  }
+  header .primary {
+    padding: 10px 16px;
+  }
+}
+@media (min-width: 601px) {
+  .distant .nodecard .module-foot {
+    display: none;
+  }
+  .distant .nodecard {
+    padding-bottom: 3px;
+  }
+}
+@media (max-width: 600px) {
+  .board .tools button {
+    min-width: 39px;
+    padding-inline: 8px;
+  }
+  .tool-rule {
+    margin: 0 1px;
+  }
+  .nodecard .module-foot {
+    display: none;
+  }
+  .board .react-flow__controls .zoom-readout {
+    display: none;
+  }
+  .nodecard .module-heading strong {
+    font-size: 16px;
+  }
+  .nodecard .module-state {
+    font-size: 13px;
+  }
+  .nodecard .reading {
+    font-size: 22px;
+  }
+  .nodecard .bar {
+    margin-bottom: 12px;
+  }
+  .library-foot {
+    display: none;
   }
 }

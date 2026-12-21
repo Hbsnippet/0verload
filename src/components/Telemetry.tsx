@@ -1,4 +1,14 @@
-import { Activity, ChevronUp, ListFilter, X } from "lucide-react";
+import {
+  Activity,
+  ArrowDownToLine,
+  CircleCheck,
+  Timer,
+  TriangleAlert,
+  Layers,
+  ChevronUp,
+  ListFilter,
+  X,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { live, useDoc } from "../stores";
 import type { Snapshot } from "../engine";
@@ -34,6 +44,13 @@ const palette = {
   p95: "var(--purple)",
   error: "var(--red)",
   depth: "var(--amber)",
+};
+const signals = {
+  offered: ArrowDownToLine,
+  ok: CircleCheck,
+  p95: Timer,
+  error: TriangleAlert,
+  depth: Layers,
 };
 const labels = {
   ok: "Completed",
@@ -87,6 +104,172 @@ function Compare({ samples }: { samples: Counters[] }) {
   );
 }
 
+function Signal({
+  metric,
+  reading,
+}: {
+  metric: Metric;
+  reading?: number | null;
+}) {
+  const Icon = signals[metric];
+  return (
+    <div className={metric === "ok" ? "completed" : ""}>
+      <div
+        className="chart-label"
+        title={
+          metric === "p95"
+            ? "Estimated 95th percentile latency"
+            : labels[metric]
+        }
+      >
+        <Icon aria-hidden color={palette[metric]} strokeWidth={2} />
+        {labels[metric]}
+      </div>
+      <b>{value(metric, reading)}</b> <small>{units[metric]}</small>
+    </div>
+  );
+}
+
+// Markers use CSS pixels so the active point stays round on every chart width.
+function level(n: number, max: number) {
+  return 31 - (26 * n) / max;
+}
+
+// Pin the sampled window while the worker continues to publish new readings.
+function Detail({
+  metric,
+  samples,
+  close,
+}: {
+  metric: Metric;
+  samples: Snapshot[];
+  close: () => void;
+}) {
+  const [active, select] = useState(metric);
+  const [index, seek] = useState(samples.length - 1);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    dialog.current?.showModal();
+  }, []);
+  const current = samples[index];
+  const first = samples[0].time;
+  const span = Math.max(1, samples[samples.length - 1].time - first);
+  const x = (s: Snapshot) => ((s.time - first) * 600) / span;
+  const peak = Math.max(0, ...samples.map((s) => s[active] ?? 0));
+  const y = (n: number) => 144 - (132 * n) / Math.max(1, peak);
+  let path = "",
+    pen = "M";
+  for (const sample of samples) {
+    const n = sample[active];
+    if (n == null) {
+      pen = "M";
+      continue;
+    }
+    path += pen + x(sample) + "," + y(n);
+    pen = "L";
+  }
+  const time = (s: Snapshot) => (s.time / 1000).toFixed(2) + "s";
+  const reading = current[active];
+  function inspect(e: React.PointerEvent<SVGSVGElement>) {
+    const box = e.currentTarget.getBoundingClientRect();
+    const t = first + (span * (e.clientX - box.left)) / box.width;
+    seek(
+      samples.reduce(
+        (best, s, i) =>
+          Math.abs(s.time - t) < Math.abs(samples[best].time - t) ? i : best,
+        0,
+      ),
+    );
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className="signal-detail"
+      aria-label="Metric history"
+      onClose={close}
+    >
+      <div className="detail-heading">
+        <strong>Metric history</strong>
+        <button title="Close history" onClick={() => dialog.current?.close()}>
+          <X />
+        </button>
+      </div>
+      <div className="signal-tabs">
+        {(["offered", ...chartKeys] as const).map((key) => (
+          <button
+            key={key}
+            aria-pressed={active === key}
+            onClick={() => select(key)}
+          >
+            {labels[key]}
+          </button>
+        ))}
+      </div>
+      <div className="detail-heading">
+        <div>
+          <b>{value(active, reading)}</b> <small>{units[active]}</small>
+        </div>
+        <span className="mono">{time(current)}</span>
+      </div>
+      <svg
+        className="detail-graph"
+        role="img"
+        aria-label={labels[active] + " history"}
+        viewBox="0 0 600 156"
+        preserveAspectRatio="none"
+        onPointerDown={inspect}
+        onPointerMove={inspect}
+      >
+        {[12, 45, 78, 111, 144].map((h) => (
+          <path
+            key={h}
+            stroke="var(--edge)"
+            opacity=".5"
+            strokeDasharray="2 5"
+            d={`M0 ${h}h600`}
+          />
+        ))}
+        <path
+          d={path}
+          fill="none"
+          stroke={palette[active]}
+          strokeWidth="2"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          stroke="var(--mute)"
+          strokeDasharray="4 3"
+          d={`M${x(current)} 0v156`}
+        />
+        {reading != null && (
+          <circle
+            cx={x(current)}
+            cy={y(reading)}
+            r={4}
+            fill={palette[active]}
+            stroke="var(--panel)"
+            strokeWidth={1.5}
+          />
+        )}
+      </svg>
+      <input
+        aria-label="Inspect sample"
+        aria-valuetext={time(current)}
+        type="range"
+        min={0}
+        max={samples.length - 1}
+        value={index}
+        onChange={(e) => seek(Number(e.target.value))}
+      />
+      <div className="detail-heading">
+        <small>{time(samples[0])}</small>
+        <small>Captured window</small>
+        <small>{time(samples[samples.length - 1])}</small>
+      </div>
+    </dialog>
+  );
+}
+
 function Charts({
   history,
   events,
@@ -94,6 +277,7 @@ function Charts({
   history: Snapshot[];
   events: string[];
 }) {
+  const [pinned, pin] = useState<{ metric: Metric; samples: Snapshot[] }>();
   const [position, scrub] = useState<number>();
   const latest = history.at(-1);
   const start = history[0]?.time ?? 0;
@@ -122,8 +306,7 @@ function Charts({
         pen = "M";
         continue;
       }
-      path +=
-        pen + x(s.time).toFixed(2) + "," + (32 - (27 * n) / max).toFixed(2);
+      path += pen + x(s.time).toFixed(2) + "," + level(n, max).toFixed(2);
       pen = "L";
     }
     return (
@@ -133,20 +316,32 @@ function Charts({
             <defs>
               <pattern
                 id="completed-dots"
-                width="5"
-                height="5"
+                width="4"
+                height="5.5"
                 patternUnits="userSpaceOnUse"
               >
-                <circle cx="2.5" cy="2.5" r="1.45" fill={palette.ok} />
+                <circle cx="2" cy="2" r="1.26" fill={palette.ok} />
               </pattern>
             </defs>
-            <path d={path + "L300 35H0Z"} fill="url(#completed-dots)" />
+            <path d={path + "L300 31H0Z"} fill="url(#completed-dots)" />
           </>
         ) : (
           key !== "offered" &&
           key !== "p95" &&
           path && (
-            <path d={path + "L300 35H0Z"} fill={palette[key]} opacity=".065" />
+            <>
+              <defs>
+                <linearGradient id={`wash-${key}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop stopColor={palette[key]} stopOpacity=".16" />
+                  <stop
+                    offset="1"
+                    stopColor={palette[key]}
+                    stopOpacity=".025"
+                  />
+                </linearGradient>
+              </defs>
+              <path d={path + "L300 31H0Z"} fill={`url(#wash-${key})`} />
+            </>
           )
         )}
         <path
@@ -163,80 +358,131 @@ function Charts({
     );
   }
   return (
-    <div className="metrics" onPointerLeave={() => scrub(undefined)}>
-      {chartKeys.map((key) => {
-        const max = Math.max(
-          1,
-          ...history.map((s) =>
-            key === "ok" ? Math.max(s.ok, s.offered) : (s[key] ?? 0),
-          ),
-        );
-        const series: Metric[] = key === "ok" ? ["offered", "ok"] : [key];
-        return (
-          <section
-            key={key}
-            onPointerMove={(e) => {
-              const box = e.currentTarget
-                .querySelector("svg")!
-                .getBoundingClientRect();
-              scrub(
-                Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)),
-              );
-            }}
-            onPointerCancel={() => scrub(undefined)}
-          >
-            <div className="series">
-              {series.map((k) => (
-                <div key={k} className={k === "ok" ? "completed" : ""}>
-                  <div className="chart-label">
-                    <i style={{ background: palette[k] }} />
-                    {labels[k]}
-                  </div>
-                  <b>{value(k, shown?.[k])}</b> <small>{units[k]}</small>
-                </div>
-              ))}
-              {cursor != null && shown && key !== "ok" && (
-                <time>{(shown.time / 1000).toFixed(1)}s</time>
-              )}
-            </div>
-            <svg
-              role="img"
-              aria-label={
-                labels[key] +
-                " over " +
-                (span / 1000).toFixed(1) +
-                " simulated seconds"
-              }
-              viewBox="0 0 300 36"
-              preserveAspectRatio="none"
+    <>
+      {pinned && (
+        <Detail
+          {...pinned}
+          close={() => {
+            pin(undefined);
+            scrub(undefined);
+          }}
+        />
+      )}
+      <div className="metrics" onPointerLeave={() => scrub(undefined)}>
+        {chartKeys.map((key) => {
+          const peak = Math.max(
+            0,
+            ...history.map((s) =>
+              key === "ok" ? Math.max(s.ok, s.offered) : (s[key] ?? 0),
+            ),
+          );
+          const max = Math.max(1, peak);
+          const series: Metric[] = key === "ok" ? ["offered", "ok"] : [key];
+          return (
+            <section
+              key={key}
+              role="button"
+              aria-label={"Inspect " + labels[key] + " history"}
+              aria-haspopup="dialog"
+              tabIndex={0}
+              onClick={() => {
+                if (history.length) pin({ metric: key, samples: history });
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  e.currentTarget.click();
+                }
+              }}
+              onPointerMove={(e) => {
+                const box = e.currentTarget
+                  .querySelector(".signal-plot")!
+                  .getBoundingClientRect();
+                scrub(
+                  Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)),
+                );
+              }}
+              onPointerCancel={() => scrub(undefined)}
+              onPointerUp={(e) => {
+                if (e.pointerType === "touch") scrub(undefined);
+              }}
             >
-              <path
-                d="M0 5H300 M0 18H300 M0 32H300"
-                stroke="var(--line)"
-                opacity=".62"
-                strokeDasharray="3 4"
-              />
-              {series
-                .slice()
-                .reverse()
-                .map((k) => trace(k, max))}
-              {markers.map((t, i) => (
-                <path
-                  key={i}
-                  d={"M" + x(t) + " 0v35"}
-                  stroke="var(--mute)"
-                  opacity=".68"
-                  strokeDasharray="3 3"
-                />
-              ))}
-              {shown && cursor != null && (
-                <path d={"M" + x(shown.time) + " 0v35"} stroke="var(--ink)" />
-              )}
-            </svg>
-          </section>
-        );
-      })}
-    </div>
+              <div className="series">
+                {series.map((k) => (
+                  <Signal key={k} metric={k} reading={shown?.[k]} />
+                ))}
+                {cursor != null && shown ? (
+                  <time>{(shown.time / 1000).toFixed(1)}s</time>
+                ) : key !== "ok" && peak > 0 ? (
+                  <span
+                    className="chart-peak"
+                    title="Highest reading in this window"
+                  >
+                    Max {value(key, peak)} {units[key]}
+                  </span>
+                ) : null}
+              </div>
+              <div className="signal-plot">
+                <svg
+                  role="img"
+                  aria-label={
+                    labels[key] +
+                    " over " +
+                    (span / 1000).toFixed(1) +
+                    " simulated seconds"
+                  }
+                  viewBox="0 0 300 36"
+                  preserveAspectRatio="none"
+                >
+                  <path
+                    d="M0 5H300 M0 18H300 M0 31H300"
+                    stroke="var(--line)"
+                    opacity=".94"
+                    strokeDasharray="1 4"
+                    strokeLinecap="round"
+                  />
+                  {series
+                    .slice()
+                    .reverse()
+                    .map((k) => trace(k, max))}
+                  {markers.map((t, i) => (
+                    <path
+                      key={i}
+                      d={"M" + x(t) + " 0v35"}
+                      stroke="var(--mute)"
+                      opacity=".68"
+                      strokeDasharray="3 3"
+                    />
+                  ))}
+                  {shown && cursor != null && (
+                    <path
+                      d={"M" + x(shown.time) + " 0v35"}
+                      stroke="var(--ink)"
+                    />
+                  )}
+                </svg>
+                {shown &&
+                  series.map((k) => {
+                    const n = shown[k];
+                    return n == null ? null : (
+                      <span
+                        key={k}
+                        aria-hidden
+                        className="sample-point"
+                        style={{
+                          left: x(shown.time) / 3 + "%",
+                          top: (level(n, max) / 36) * 100 + "%",
+                          background: palette[k],
+                        }}
+                      />
+                    );
+                  })}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
   );
 }
 export function Telemetry() {

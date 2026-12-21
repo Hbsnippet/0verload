@@ -236,3 +236,50 @@ test("Space expands library sections without starting a paused run", async ({
   ).toBeVisible();
   await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
 });
+
+test("grid stays legible through zoom, focus, theme and demo changes", async ({
+  page,
+}) => {
+  const grid = page.locator(".canvas-grid");
+  const check = async () => {
+    await expect(grid).toBeVisible();
+    await expect(grid).toHaveCSS("background-image", /radial-gradient/);
+    const pitch = await grid.evaluate((e) =>
+      parseFloat(getComputedStyle(e).backgroundSize),
+    );
+    expect(pitch).toBeGreaterThanOrEqual(15);
+    expect(pitch).toBeLessThanOrEqual(30);
+  };
+  await check();
+  await page.locator(".react-flow__controls-zoomout").click();
+  await check();
+  await page.getByTitle("Reset zoom to 100%").click();
+  await expect(page.locator(".zoom-readout")).toHaveText("100%");
+  await page.getByTitle("Switch to dark mode").click();
+  await page.getByTitle("Focus mode").click();
+  await check();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Run demo" }).click();
+  await check();
+});
+
+test("inspect a pinned metric window while simulation advances", async ({
+  page,
+}) => {
+  await expect(page.locator(".sim")).toContainText("00:01");
+  await page
+    .getByRole("button", { name: "Inspect Error rate history" })
+    .press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Metric history" });
+  const slider = dialog.getByRole("slider");
+  const max = await slider.getAttribute("max");
+  await slider.press("Home");
+  await expect(slider).toHaveValue("0");
+  await dialog.getByRole("button", { name: "Demand" }).click();
+  await expect(dialog.locator("b")).toHaveText("1,000");
+  const time = await page.locator(".sim").innerText();
+  await expect(page.locator(".sim")).not.toHaveText(time);
+  expect(await slider.getAttribute("max")).toBe(max);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

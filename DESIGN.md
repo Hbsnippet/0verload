@@ -43,3 +43,9 @@ These details are starting points for visual review.
 - Review normal traffic, overload, cache insertion, API failure and recovery. Can someone identify the bottleneck with motion disabled and without relying on color?
 - Check keyboard focus, reduced motion, 4.5:1 contrast for normal text and 3:1 for essential graphical elements. Aim for 44 px touch targets in phone controls.
 - Verify that six-digit rates, long names and open panels do not obscure ports or cause layout shifts. Test theme switching during a running demo.
+
+## V4.1 visual details
+
+The dotted background must stay visible in light and dark mode, including focus, replay, gallery previews and exports. Maintain a consistent screen-space dot radius and adapt the spacing to zoom. Match library, inspector and node icons using the same isometric SVG artwork. Distinguish a node's identity from its current health using a separate text label. Keep movement restrained and avoid glow.
+
+The dashboard separates current readings from window peaks. Opening a chart captures its sample window. Switching signal or scrubbing that window must never change the live simulation.

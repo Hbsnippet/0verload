@@ -1,6 +1,5 @@
 import { transit } from "../engine";
 import {
-  Background,
   Controls,
   MiniMap,
   ReactFlow,
@@ -13,6 +12,9 @@ import {
 import { useEffect, useState, useMemo } from "react";
 import {
   Search,
+  Undo2,
+  Redo2,
+  Boxes,
   ChevronDown,
   PanelLeft,
   Workflow,
@@ -20,7 +22,9 @@ import {
   Copy,
   GripVertical,
 } from "lucide-react";
-import { Card, icons, colors } from "./Nodes";
+import { Card } from "./Nodes";
+import { CanvasGrid, ZoomReadout } from "./CanvasGrid";
+import { ModuleMark } from "./ModuleMark";
 import { Inspector } from "./Fields";
 import { Transport } from "./Transport";
 import Flow from "../renderer/Flow";
@@ -46,7 +50,7 @@ function Editor() {
   function gTarget(id?: string) {
     return doc().g.nodes.find((n) => n.id === id);
   }
-  const { g, fit, demo, notice } = useDoc();
+  const { g, fit, demo, notice, past, future } = useDoc();
   const flow = useReactFlow<Node<Item>, Edge>();
   const [selected, select] = useState(""),
     [palette, toggle] = useState(innerWidth > 920);
@@ -221,7 +225,10 @@ function Editor() {
           <button className="dismiss" onClick={() => toggle(false)}>
             Close
           </button>
-          <h3>Library</h3>
+          <h3>
+            <Boxes size={17} />
+            Library
+          </h3>
           <div className="library-search">
             <Search size={15} aria-hidden />
             <input
@@ -251,7 +258,6 @@ function Editor() {
                       <ChevronDown size={14} />
                     </summary>
                     {group.map((type) => {
-                      const Icon = icons[type];
                       return (
                         <button
                           key={type}
@@ -261,7 +267,7 @@ function Editor() {
                           }
                           onClick={() => add(type)}
                         >
-                          <Icon color={colors[type]} strokeWidth={1.8} />
+                          <ModuleMark type={type} size={23} />
                           {type}
                           <GripVertical className="ml-auto" size={14} />
                         </button>
@@ -272,11 +278,14 @@ function Editor() {
               );
             },
           )}
-          <p>
-            Drag or click to add.
-            <br />
-            Connect ports to route.
-          </p>
+          {filter &&
+            !kinds.some((k) =>
+              k.toLowerCase().includes(filter.toLowerCase()),
+            ) && <p role="status">No components found.</p>}
+          <div className="library-foot">
+            <span>{g.nodes.length} nodes</span>
+            <span>{g.edges.length} links</span>
+          </div>
         </aside>
       )}
       <div className="flex flex-col min-w-0 flex-1">
@@ -336,12 +345,15 @@ function Editor() {
                 );
             }}
           >
-            <Background gap={18} size={1} color="var(--dot)" />
-            <Controls showInteractive={false} />
+            <CanvasGrid />
+            <Controls showInteractive={false} orientation="horizontal">
+              <ZoomReadout />
+            </Controls>
             <MiniMap
               pannable
               zoomable
               nodeColor="var(--edge)"
+              nodeBorderRadius={5}
               maskColor="color-mix(in srgb,var(--canvas) 68%,transparent)"
             />
           </ReactFlow>
@@ -362,13 +374,34 @@ function Editor() {
           )}
           {!demo && (
             <div className="tools">
-              <button title="Components" onClick={() => toggle(!palette)}>
+              <button
+                aria-pressed={palette}
+                title="Components"
+                onClick={() => toggle(!palette)}
+              >
                 <PanelLeft />
               </button>
               <button title="Auto-layout" onClick={() => edit(layout, true)}>
                 <Workflow />
                 Layout
               </button>
+              <span className="tool-rule" />
+              <button
+                title="Undo edit"
+                disabled={!past.length}
+                onClick={() => undo()}
+              >
+                <Undo2 />
+              </button>
+              <button
+                title="Reapply edit"
+                aria-label="Redo edit"
+                disabled={!future.length}
+                onClick={() => undo(true)}
+              >
+                <Redo2 />
+              </button>
+              <span className="tool-rule" />
               <button title="Duplicate" onClick={() => change(true)}>
                 <Copy />
               </button>
