@@ -38,3 +38,19 @@ Review media is in [docs/review](docs/review/README.md). See server/README.md fo
 - Both production builds passed. Nine static Chromium and nine hosted tests passed, including remote cursor visibility. Firefox and WebKit downloads were denied by the cloud network (HTTP 403).
 - Sustained load verified · 49,360,980 generated requests balanced across 1,237 observed snapshots. One worker during simulation and zero after navigation. See [raw samples](docs/review/soak.jsonl) and the rounding analysis in the review notes.
 - Next external verification · use a runner with Playwright Firefox and WebKit binaries and physical devices. Keep the provider disabled unless separately authorized.
+
+## V4 design brief
+
+Recorded the owner’s references and preferences in [DESIGN.md](DESIGN.md) and linked the brief from AGENTS.md. Verified Linear’s public Inter Variable preload. Theme implementation, motion and visual review remain pending. No runtime changes.
+
+- Theme foundations added. Bundled Inter Variable and replaced hard-coded surfaces with shared color tokens. Typecheck passed. Next refine canvas, telemetry and verify in Chromium.
+
+- Canvas and telemetry first pass built. Added matte routing, segmented utilization, solid icon tiles, a mobile inspector sheet and dot-matrix completed rate. Next review screenshots and tests.
+
+- First browser review caught hidden React Flow ports on phones. Scoped controls to .node-actions, added theme and route regression coverage, calibrated slider and cleaned up the library. All 10 Chromium tests passed against the production bundle, plus 35 unit tests and lint. Next verify preview parity, responsive and accessibility fixes, then repeat all gates.
+
+- Second pass addressed hosted button contrast, keyboard focus, Space toggling disclosures, low-contrast offline labels and 921 px toolbar overflow. Preview and export palettes now follow the editor. Portable smoke and nine hosted tests passed before final integration. Re-run static and hosted suites.
+
+- A new test exposed React Flow intercepting Space. Disabled its redundant pan shortcut and verified keyboard expansion in isolation. Moved the theme stylesheet after telemetry to resolve cascading layout conflicts. Confirmed no document overflow at 320, 360, 390, 921 and 1024 px. Next run all final checks.
+
+- Final integration passed typecheck, ESLint, 35 Vitest tests, 11 Chromium tests against the static production bundle and 9 optional hosted tests. Static and hosted builds passed with dependency directive warnings. Confirmed hosted sign-in contrast in Chromium, reviewed both themes at four viewport sizes, and observed 100,000 simulated requests/s completed with zero backlog after cache recovery. Saved representative screenshots in docs/review/v4. Remaining work is packaging.

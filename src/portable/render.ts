@@ -21,9 +21,25 @@ export function diagram(
   compact = false,
 ) {
   const g: Graph = documentSchema.parse(graph);
-  const [bg, card, text, muted, border, line] = light
-    ? ["#f7f8fb", "#ffffff", "#121721", "#475569", "#cbd5e1", "#0369a1"]
-    : ["#0c0e13", "#181b22", "#f4f5fa", "#abb4c4", "#39404f", "#4dc7fa"];
+  const [bg, card, text, muted, border, line, fault] = light
+    ? [
+        "#f4f5f7",
+        "#ffffff",
+        "#191d25",
+        "#566070",
+        "#bcc2cc",
+        "#2d57bf",
+        "#be3531",
+      ]
+    : [
+        "#141517",
+        "#202124",
+        "#f3f4f5",
+        "#b1b6bf",
+        "#54575e",
+        "#a0bcff",
+        "#ff9087",
+      ];
   const w = 188,
     h = 102;
   // Preserve normal spacing, compress remote empty gaps so distant nodes remain readable.
@@ -164,7 +180,7 @@ export function diagram(
     const p = positions.get(n.id)!;
     const m = stats?.nodes[n.id];
     const unavailable = n.down || g.outages?.includes(n.region ?? "East");
-    const color = unavailable ? "#e56065" : line;
+    const color = unavailable ? fault : line;
     body.push(
       '<rect x="' +
         p.x +
@@ -253,7 +269,7 @@ export function diagram(
       width +
       " " +
       height +
-      '" font-family="system-ui, sans-serif">' +
+      '" font-family="Inter, system-ui, sans-serif">' +
       body.join("") +
       "</svg>",
   };

@@ -5,10 +5,10 @@ dialog.lab {
   max-height: 90dvh;
   margin: auto;
   overflow: auto;
-  background: #111419;
-  border: 1px solid #343843;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 16px;
-  color: #f5f5fc;
+  color: var(--ink);
   box-shadow: 0 18px 62px #0008;
 }
 .lab::backdrop {
@@ -30,7 +30,7 @@ dialog.lab {
   letter-spacing: -0.5px;
 }
 .lab-title > svg {
-  color: #a69bff;
+  color: var(--blue);
 }
 .lab-title button {
   margin-left: auto;
@@ -55,23 +55,23 @@ dialog.lab {
 .learning-badge {
   font-size: 13px;
   min-height: 34px;
-  border: 1px solid #303441;
-  background: #1c2028;
-  color: #d6dce6;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
   font-weight: 500;
 }
 .lab button[aria-pressed="true"] {
-  background: #282544;
-  color: #c5bfff;
-  border-color: #60529e;
+  background: var(--tint);
+  color: var(--blue);
+  border-color: var(--line);
 }
 .lab button.primary {
-  background: #7567db;
+  background: var(--brand);
   color: white;
 }
 .lab button:hover,
 .learning-badge:hover {
-  border-color: #9288e1;
+  border-color: var(--blue);
 }
 .lab .lab-item {
   display: flex;
@@ -84,12 +84,12 @@ dialog.lab {
 .lab small {
   display: block;
   font-size: 12px;
-  color: #a2aabd;
+  color: var(--mute);
   margin-top: 4px;
   white-space: normal;
 }
 .lab p {
-  color: #afb8ca;
+  color: var(--mute);
   font-size: 13px;
   margin: 12px 0;
 }
@@ -105,11 +105,11 @@ dialog.lab {
 .lab summary {
   cursor: pointer;
   font-weight: 500;
-  color: #b9acf9;
+  color: var(--blue);
 }
 .lab-card {
-  background: #171a20;
-  border: 1px solid #2d333f;
+  background: var(--card);
+  border: 1px solid var(--line);
   padding: 17px;
   border-radius: 12px;
 }
@@ -118,7 +118,7 @@ dialog.lab {
 }
 .lab-list > div {
   padding: 10px 0;
-  border-top: 1px solid #30353f;
+  border-top: 1px solid var(--line);
   font-size: 13px;
   justify-content: space-between;
 }
@@ -129,10 +129,10 @@ dialog.lab {
   text-align: right;
 }
 .lab .met {
-  color: #38d4a5;
+  color: var(--green);
 }
 .lab .missed {
-  color: #ff9e83;
+  color: var(--red);
 }
 .learning-badge {
   position: fixed;
@@ -140,9 +140,9 @@ dialog.lab {
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  background: #222138;
-  color: #dcd6ff;
-  border-color: #534c82;
+  background: var(--tint);
+  color: var(--blue);
+  border-color: var(--line);
 }
 @media (max-width: 760px) {
   .lab-grid {
@@ -176,7 +176,7 @@ dialog.lab {
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #111419;
+  background: var(--panel);
   padding: 8px 0;
   margin-top: -8px;
 }
@@ -184,7 +184,7 @@ dialog.lab {
   position: sticky;
   top: 50px;
   z-index: 1;
-  background: #111419;
+  background: var(--panel);
   padding: 6px 0;
   margin-top: 0;
   margin-bottom: 10px;

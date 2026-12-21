@@ -11,7 +11,15 @@ import {
   type Edge,
 } from "@xyflow/react";
 import { useEffect, useState, useMemo } from "react";
-import { PanelLeft, Workflow, Trash2, Copy, GripVertical } from "lucide-react";
+import {
+  Search,
+  ChevronDown,
+  PanelLeft,
+  Workflow,
+  Trash2,
+  Copy,
+  GripVertical,
+} from "lucide-react";
 import { Card, icons, colors } from "./Nodes";
 import { Inspector } from "./Fields";
 import { Transport } from "./Transport";
@@ -69,7 +77,7 @@ function Editor() {
       g.edges.map((e) => ({
         ...e,
         id: e.source + ">" + e.target,
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#60a5fa" },
+        markerEnd: { type: MarkerType.ArrowClosed, color: "var(--edge)" },
       })),
     [g.edges],
   );
@@ -191,7 +199,12 @@ function Editor() {
       else if (mod && k === "d") change(true);
       else if (k === "delete" || k === "backspace") change();
       else if (k === "escape") select("");
-      else if (k === " " && !(e.target as Element).closest("button"))
+      else if (
+        k === " " &&
+        !(e.target as Element).closest(
+          "button, summary, a[href], [role=button]",
+        )
+      )
         set({ paused: !doc().paused });
       else if (!mod && k === "f") flow.fitView();
       else if (!mod && k === "r") reset();
@@ -209,13 +222,16 @@ function Editor() {
             Close
           </button>
           <h3>Library</h3>
-          <input
-            type="search"
-            aria-label="Filter library"
-            placeholder="Filter components"
-            value={filter}
-            onChange={(e) => search(e.target.value)}
-          />
+          <div className="library-search">
+            <Search size={15} aria-hidden />
+            <input
+              type="search"
+              aria-label="Filter library"
+              placeholder="Find component"
+              value={filter}
+              onChange={(e) => search(e.target.value)}
+            />
+          </div>
           {["Compute & routing", "Storage & jobs", "Edge & resilience"].map(
             (label, index) => {
               const group = kinds.filter(
@@ -230,7 +246,10 @@ function Editor() {
               return (
                 group.length > 0 && (
                   <details key={label} open={!!filter || index < 2}>
-                    <summary>{label}</summary>
+                    <summary>
+                      {label}
+                      <ChevronDown size={14} />
+                    </summary>
                     {group.map((type) => {
                       const Icon = icons[type];
                       return (
@@ -242,7 +261,7 @@ function Editor() {
                           }
                           onClick={() => add(type)}
                         >
-                          <Icon color={colors[type]} />
+                          <Icon color={colors[type]} strokeWidth={1.8} />
                           {type}
                           <GripVertical className="ml-auto" size={14} />
                         </button>
@@ -278,6 +297,7 @@ function Editor() {
             snapGrid={[10, 10]}
             minZoom={0.08}
             deleteKeyCode={null}
+            panActivationKeyCode={null}
             nodesDraggable={!demo}
             nodesConnectable={!demo}
             elementsSelectable={!demo}
@@ -315,15 +335,14 @@ function Editor() {
                   a.edges.push({ source: e.source, target: e.target }),
                 );
             }}
-            className="dark"
           >
-            <Background gap={22} size={1.25} color="#343944" />
+            <Background gap={18} size={1} color="var(--dot)" />
             <Controls showInteractive={false} />
             <MiniMap
               pannable
               zoomable
-              nodeColor="#53667f"
-              maskColor="#090b1099"
+              nodeColor="var(--edge)"
+              maskColor="color-mix(in srgb,var(--canvas) 68%,transparent)"
             />
           </ReactFlow>
           <Flow />

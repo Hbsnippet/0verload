@@ -11,6 +11,8 @@ export default function Flow() {
       { d: string | null; points: DOMPoint[] }
     >();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const style = getComputedStyle(document.documentElement);
+    const ink = (name: string) => style.getPropertyValue(name).trim();
     let frame = 0,
       t = 0,
       last = 0;
@@ -30,6 +32,9 @@ export default function Flow() {
       ctx.setTransform(r, 0, 0, r, 0, 0);
       ctx.clearRect(0, 0, box.width, box.height);
       const s = live.getState().s;
+      const normal = ink("--blue"),
+        fault = ink("--red"),
+        busy = ink("--amber");
       let budget = 500;
       root
         .querySelectorAll<SVGPathElement>(".react-flow__edge-path")
@@ -60,11 +65,11 @@ export default function Flow() {
           )
             return;
           const color = m?.drops
-            ? "#F87171"
+            ? fault
             : m?.depth || (m?.util ?? 0) >= 90
-              ? "#FBBF24"
-              : "#57DEFF";
-          const count = Math.ceil(Math.log10(rate + 1) * 1.5);
+              ? busy
+              : normal;
+          const count = Math.ceil(Math.log10(rate + 1) * 0.9);
           for (let i = 0; i < count && budget-- > 0; i++) {
             const p =
               data.points[
@@ -72,9 +77,7 @@ export default function Flow() {
               ].matrixTransform(matrix);
             ctx.beginPath();
             ctx.fillStyle = color;
-            ctx.shadowColor = color;
-            ctx.shadowBlur = 7;
-            ctx.arc(p.x - box.left, p.y - box.top, 2.3, 0, 2 * Math.PI);
+            ctx.arc(p.x - box.left, p.y - box.top, 2, 0, 2 * Math.PI);
             ctx.fill();
           }
         });

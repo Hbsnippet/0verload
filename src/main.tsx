@@ -1,3 +1,4 @@
+import Theme from "./components/Theme";
 import { lazy, Suspense } from "react";
 const Hosted =
   import.meta.env.VITE_HOSTED === "1" ? lazy(() => import("./hosted")) : null;
@@ -15,6 +16,7 @@ import { demo, useDoc, doc, receive } from "./stores";
 import type { Command, Reply } from "./workers/run";
 import Workspace from "./components/Workspace";
 import { Health, Telemetry } from "./components/Telemetry";
+import "./industrial.css";
 function App() {
   const [panel, open] = useState<Panel>(
     location.hash.startsWith("#ol=") ? "link" : "",
@@ -52,6 +54,7 @@ function App() {
             Overload
           </div>
           <Header open={open} />
+          <Theme />
           <Health />
           <motion.button
             whileTap={{ scale: 0.96 }}

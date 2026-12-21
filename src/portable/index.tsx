@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Check, Copy, Download, GitFork, Search, X } from "lucide-react";
 import { type Graph } from "../schemas";
 import { live, replace, useDoc } from "../stores";
@@ -20,6 +26,20 @@ function json(g: Graph) {
     new Blob([JSON.stringify(g, null, 2)], { type: "application/json" }),
     "json",
   );
+}
+// SVG images render in a separate document and cannot inherit the app palette.
+function subscribeTheme(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  });
+  return () => observer.disconnect();
+}
+const isLight = () => document.documentElement.dataset.theme === "light";
+
+function GraphPreview({ graph }: { graph: Graph }) {
+  const light = useSyncExternalStore(subscribeTheme, isLight);
+  return <Preview svg={diagram(graph, light, undefined, true).svg} />;
 }
 function Preview({ svg }: { svg: string }) {
   return (
@@ -82,7 +102,7 @@ function Gallery({ close }: Pick<Props, "close">) {
             ))}
           </div>
           <div className="olDetails">
-            <Preview svg={diagram(g, false, undefined, true).svg} />
+            <GraphPreview graph={g} />
             <h2>{s.title}</h2>
             <p>{s.question}</p>
             {s.fault && (
@@ -130,7 +150,7 @@ function Incoming({ close }: Pick<Props, "close">) {
     );
   return (
     <>
-      <Preview svg={diagram(g, false, undefined, true).svg} />
+      <GraphPreview graph={g} />
       <p>
         Seed {g.seed} · {g.speed}× speed · {g.timeout} ms deadline · {g.network}{" "}
         ms per link
@@ -149,7 +169,7 @@ function Share({ g }: { g: Graph }) {
     link = useMemo(() => shareURL(location.href, g), [g]);
   return (
     <>
-      <Preview svg={diagram(anonymous(g), false, undefined, true).svg} />
+      <GraphPreview graph={anonymous(g)} />
       <p>
         Anyone with the link can preview your topology and settings. Titles,
         node names, identifiers and live metrics are excluded. The fragment
@@ -197,7 +217,7 @@ function Share({ g }: { g: Graph }) {
   );
 }
 function Export({ g }: { g: Graph }) {
-  const [light, theme] = useState(false),
+  const [light, theme] = useState(isLight),
     [legend, toggle] = useState(true),
     [stats] = useState(() => live.getState().s),
     [error, message] = useState(""),

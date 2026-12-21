@@ -1,12 +1,22 @@
 # Overload
 
 A local system design playground. Build an architecture, overload its bottleneck and watch the effect of routing and capacity changes. [V1 brief](OVERLOAD.md) · [Progress](STATUS.md)
-![Overload playground](docs/review/after1366.png)
+![Overload light workspace](docs/review/v4/light.png)
+
+## V4 workspace
+
+The editor follows your system appearance until you press the sun or moon in the header. A manual choice stays in this browser under `overload.theme`. You can switch during a simulation. Scenario previews, shared diagrams and initial export settings follow the active theme. Override the export background independently in the export dialog.
+
+The dashed line shows demand. The dot matrix below the solid curve shows completed throughput. Hover to read the same instant across charts. Try **Spike** to fill the database queue, or hold demand at 100,000 requests/s and press **Insert cache**. A temporarily higher completion rate as the queue drains reflects work left over from earlier samples.
+
+On phones, tap an API node to access Kill, Restore and Scale in the inspector. Drag the canvas to pan. Space pauses the simulation when the canvas background has focus. On a library heading, Space opens or closes the section.
+
+[Dark workspace](docs/review/v4/dark.png) · [Phone](docs/review/v4/phone.png) · [Design brief](DESIGN.md) · [Development handoff](handoff.md)
 
 
 ## Run locally
 
-Use Node 24 and npm. From the repository root run `npm ci` and `npm run dev`. Open the URL Vite prints. The app bundles Geist fonts and simulates everything in a browser worker. No accounts, API keys or external traffic targets are involved.
+Use Node 24 and npm. From the repository root run `npm ci` and `npm run dev`. Open the URL Vite prints. The app bundles Inter Variable and Geist Mono and simulates everything in a browser worker. No accounts, API keys or external traffic targets are involved.
 
 | Command | Purpose |
 | --- | --- |
@@ -70,7 +80,7 @@ Canvas particles sample SVG edge paths and transform them into screen coordinate
 
 ## Scope
 
-This is a teaching model. It omits retries, response paths, cache warming, persistence of queued jobs across runs and correlated failures. A message queue uses a bounded FIFO with a dispatch rate. No background jobs run outside the browser. Documents support up to 64 nodes and 256 links. Dense graphs, very long delays or background-tab throttling can reduce real-time playback speed. Testing targets Chromium. Phone layouts use a compact chart strip.
+This is a teaching model. It models limited read retries and omits response paths, cache warming, persistence of queued jobs across runs and correlated failures. A message queue uses a bounded FIFO with a dispatch rate. No background jobs run outside the browser. Documents support up to 64 nodes and 256 links. Dense graphs, very long delays or background-tab throttling can reduce real-time playback speed. Testing targets Chromium. Phone layouts use a compact chart strip.
 
 ## Additional verification
 

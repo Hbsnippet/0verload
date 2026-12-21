@@ -110,6 +110,7 @@ test("screens and alignment", async ({ page: p }) => {
     [1440, 900],
     [1920, 1080],
     [390, 844],
+    [921, 768],
   ]) {
     await p.setViewportSize({ width, height });
     await p.reload();
@@ -192,4 +193,46 @@ test.describe("high DPI", () => {
     });
     expect(result).toBeGreaterThan(2);
   });
+});
+
+test("theme follows system until chosen and preserves phone routes", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await p.reload();
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "dark");
+  await p.emulateMedia({ colorScheme: "light" });
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "light");
+  await p.getByTitle("Pause", { exact: true }).click();
+  const routes = p.locator(".react-flow__edge-path");
+  const lengths = () =>
+    routes.evaluateAll((paths) =>
+      paths.map((n) => (n as SVGPathElement).getTotalLength()),
+    );
+  await expect
+    .poll(async () => (await lengths()).filter((l) => l > 10).length)
+    .toBe(5);
+  const initial = await lengths();
+  const time = await p.locator(".sim").innerText();
+  await p.getByTitle("Switch to dark mode").click();
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await lengths()).toEqual(initial);
+  expect(await p.locator(".sim").innerText()).toBe(time);
+  await p.reload();
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+test("Space expands library sections without starting a paused run", async ({
+  page,
+}) => {
+  await page.getByTitle("Pause", { exact: true }).click();
+  const group = page
+    .locator("summary")
+    .filter({ hasText: "Edge & resilience" });
+  await group.focus();
+  await page.keyboard.press("Space");
+  await expect(
+    page.locator(".palette").getByText("DNS", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
 });

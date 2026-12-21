@@ -1,3 +1,6 @@
 Follow [OVERLOAD.md](OVERLOAD.md). Use npm ci, npm run dev, npm run typecheck, npm run lint, npm test, npm run test:e2e and npm run build. Keep simulation pure, telemetry separate from edits, and all traffic local. Preserve dark tokens and keyboard access. Update STATUS.md at milestones.
 
 Read [the V2/V3 brief](Overload-V2-V3.md) and [model notes](docs/engine-v2.md) before changes. Continue in the existing checkout and preserve main. Do not push, merge or deploy. Use Node 24 and npm ci. Keep static mode self-contained. Preserve schema migration and the 64/256 node/link bounds. Check generated = successful + terminal failures + pending under live edits. Keep practice grading seeded and independent of live metrics. Run npm run build and the Playwright suite against a production preview via PREVIEW_URL. For the opt-in service, follow server/README.md and run node --test server/*.test.mjs with a hosted build. Never commit credentials, databases or student records.
+
+For V4 interface work, read [DESIGN.md](DESIGN.md) for the industrial direction, both themes, typography, motion and visual review checklist.
+Update [handoff.md](handoff.md) and STATUS.md after each milestone with evidence and remaining steps.

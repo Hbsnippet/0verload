@@ -94,6 +94,9 @@ export function Transport({ settings }: { settings: () => void }) {
           />
           <input
             aria-label="Traffic slider"
+            style={{
+              backgroundSize: `${g.rate / 1000}% 3px,100% 3px, 100% 6px`,
+            }}
             type="range"
             min="0"
             max="100000"

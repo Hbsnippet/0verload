@@ -29,11 +29,11 @@ export function Health() {
 const chartKeys = ["ok", "p95", "error", "depth"] as const;
 type Metric = (typeof chartKeys)[number] | "offered";
 const palette = {
-  offered: "#4fd7ed",
-  ok: "#47deb5",
-  p95: "#b39aff",
-  error: "#ff8079",
-  depth: "#f6bf5b",
+  offered: "var(--blue)",
+  ok: "var(--green)",
+  p95: "var(--purple)",
+  error: "var(--red)",
+  depth: "var(--amber)",
 };
 const labels = {
   ok: "Completed",
@@ -128,13 +128,31 @@ function Charts({
     }
     return (
       <g key={key}>
-        {key !== "offered" && key !== "p95" && path && (
-          <path d={path + "L300 35H0Z"} fill={palette[key]} opacity=".065" />
+        {key === "ok" && path ? (
+          <>
+            <defs>
+              <pattern
+                id="completed-dots"
+                width="5"
+                height="5"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="2.5" cy="2.5" r="1.45" fill={palette.ok} />
+              </pattern>
+            </defs>
+            <path d={path + "L300 35H0Z"} fill="url(#completed-dots)" />
+          </>
+        ) : (
+          key !== "offered" &&
+          key !== "p95" &&
+          path && (
+            <path d={path + "L300 35H0Z"} fill={palette[key]} opacity=".065" />
+          )
         )}
         <path
           stroke={palette[key]}
-          strokeDasharray={key === "ok" ? "9 3" : undefined}
-          strokeWidth={key === "offered" ? 2 : 1.7}
+          strokeDasharray={key === "offered" ? "4 4" : undefined}
+          strokeWidth={key === "ok" ? 1 : 1.7}
           fill="none"
           d={path}
           vectorEffect="non-scaling-stroke"
@@ -194,22 +212,25 @@ function Charts({
             >
               <path
                 d="M0 5H300 M0 18H300 M0 32H300"
-                stroke="#303540"
+                stroke="var(--line)"
                 opacity=".62"
                 strokeDasharray="3 4"
               />
-              {series.map((k) => trace(k, max))}
+              {series
+                .slice()
+                .reverse()
+                .map((k) => trace(k, max))}
               {markers.map((t, i) => (
                 <path
                   key={i}
                   d={"M" + x(t) + " 0v35"}
-                  stroke="#b6bfce"
+                  stroke="var(--mute)"
                   opacity=".68"
                   strokeDasharray="3 3"
                 />
               ))}
               {shown && cursor != null && (
-                <path d={"M" + x(shown.time) + " 0v35"} stroke="#e6eaff" />
+                <path d={"M" + x(shown.time) + " 0v35"} stroke="var(--ink)" />
               )}
             </svg>
           </section>

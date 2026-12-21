@@ -1,6 +1,6 @@
 .telemetry .metrics {
   grid-template-columns: 1.37fr repeat(3, 1fr);
-  border-color: #2a2e35;
+  border-color: var(--hover);
 }
 .telemetry .metrics section {
   display: block;
@@ -19,7 +19,7 @@
   font-weight: 540;
 }
 .telemetry .metrics small {
-  color: #aab3bf;
+  color: var(--mute);
   font-size: 12px;
 }
 .telemetry .series {
@@ -33,7 +33,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: #b7bfcc;
+  color: var(--mute);
   line-height: 20px;
   font-size: 13px;
 }
@@ -46,7 +46,7 @@
   position: absolute;
   right: 0;
   top: 1px;
-  color: #c6cfde;
+  color: var(--ink);
   font:
     12px "Geist Mono Variable",
     monospace;
@@ -60,9 +60,9 @@
 .telemetry .strip button {
   padding: 5px;
   min-height: 32px;
-  color: #c7cdd7;
+  color: var(--ink);
   font-weight: 500;
-  font-family: "Geist Variable", sans-serif;
+  font-family: "Inter Variable", sans-serif;
 }
 .telemetry .strip svg {
   width: 15px;
@@ -90,18 +90,18 @@
 }
 .replay-results > div {
   padding: 10px 14px;
-  background: #1a1f26;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 8px;
   margin: 8px 0;
 }
 .replay-results > div > div {
-  color: #b2bdca;
+  color: var(--mute);
   font-size: 13px;
 }
 .replay-results > div > .mono {
   margin-top: 6px;
-  color: #e5e9f3;
+  color: var(--ink);
 }
 .workspace .transport {
   padding: 11px 18px;
@@ -120,21 +120,21 @@
   padding: 0;
 }
 .workspace .transport input[type="range"] {
-  accent-color: #9388ff;
+  accent-color: var(--blue);
   max-width: 440px;
   min-width: 62px;
   cursor: pointer;
 }
 .workspace .transport .cache {
-  border-color: #414064;
-  background-color: #24253e;
-  color: #c5c4ff;
+  border-color: var(--line);
+  background-color: var(--tint);
+  color: var(--blue);
 }
 .workspace .transport label {
   border-left: 1px solid var(--line);
   padding-left: 18px;
   margin-left: 6px;
-  color: #c3cad5;
+  color: var(--ink);
 }
 .workspace .transport .sim {
   display: flex;
@@ -150,7 +150,7 @@
 }
 .workspace .transport strong {
   font-weight: 520;
-  color: #dee3ed;
+  color: var(--ink);
   line-height: 1.3;
   flex: 1;
   text-align: center;
@@ -304,7 +304,7 @@ body.focus .workspace .transport .focus-exit {
     top: 42px;
     content: "rps";
     font-size: 10px;
-    color: #d9e2ea;
+    color: var(--ink);
   }
   .telemetry .metrics section:first-child {
     position: relative;
@@ -318,7 +318,7 @@ body.focus .workspace .transport .focus-exit {
     right: auto;
     left: 4px;
     top: 42px;
-    background: #11151a;
+    background: var(--panel);
     line-height: 13px;
     padding: 0 2px;
     border-radius: 3px;

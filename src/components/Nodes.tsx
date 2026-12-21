@@ -38,25 +38,25 @@ export const icons = {
   Worker: Cpu,
 };
 export const colors = {
-  Client: "#6bcffe",
-  DNS: "#97affa",
-  CDN: "#79cffa",
-  "API gateway": "#a397ff",
-  "Rate limiter": "#ffbf72",
-  "Circuit breaker": "#fb9284",
-  "Shard router": "#8de1cc",
-  Kafka: "#8edfff",
-  "API server": "#34d399",
-  "Load balancer": "#ab92ff",
-  Database: "#fbbf24",
-  "Redis cache": "#fb7185",
-  "Message queue": "#22d3ee",
-  Worker: "#f97316",
+  Client: "var(--blue)",
+  DNS: "var(--purple)",
+  CDN: "var(--blue)",
+  "API gateway": "var(--purple)",
+  "Rate limiter": "var(--amber)",
+  "Circuit breaker": "var(--red)",
+  "Shard router": "var(--blue)",
+  Kafka: "var(--amber)",
+  "API server": "var(--blue)",
+  "Load balancer": "var(--purple)",
+  Database: "var(--amber)",
+  "Redis cache": "var(--red)",
+  "Message queue": "var(--green)",
+  Worker: "var(--green)",
 };
 export const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 export function actions(n: Item) {
   return (
-    <div className="flex gap-1 nodrag" onClick={(e) => e.stopPropagation()}>
+    <div className="flex gap-1 nodrag node-actions" onClick={(e) => e.stopPropagation()}>
       <button
         title={(n.down ? "Restore " : "Kill ") + n.name}
         onClick={() =>
@@ -145,18 +145,20 @@ export const Card = memo(function Card({ data: n }: NodeProps<Node<Item>>) {
         />
       )}
       <div className="flex items-center gap-2">
-        <Icon size={21} color={colors[n.type]} />
+        <span className="module-icon" style={{ background: colors[n.type] }}>
+          <Icon size={16} strokeWidth={2} />
+        </span>
         <strong className="truncate">{n.name}</strong>
         <i className="led" style={{ background: color }} />
       </div>
-      <div className="flex justify-between mono">
+      <div className="reading flex justify-between mono">
         <span>
           {fmt((n.type === "Client" ? m?.input : m?.rate) || 0)}
           <small> rps</small>
         </span>
         <small>{pct}%</small>
       </div>
-      <div className="bar">
+      <div className="bar" title={pct + "% capacity used"}>
         <div style={{ width: pct + "%", background: color }} />
       </div>
       <div className="flex items-center justify-between">

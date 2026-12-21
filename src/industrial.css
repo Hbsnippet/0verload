@@ -1,0 +1,499 @@
+:root {
+  color-scheme: light;
+  --canvas: #f4f5f7;
+  --panel: #fff;
+  --card: #f5f6f8;
+  --line: #dce0e6;
+  --hover: #e9ecf1;
+  --ink: #191d25;
+  --mute: #566070;
+  --edge: #78849a;
+  --dot: #d3d8e0;
+  --blue: #2d57bf;
+  --brand: #2e55bc;
+  --tint: #eaf0ff;
+  --green: #087651;
+  --red: #be3531;
+  --amber: #955300;
+  --purple: #7147b3;
+  --shadow: 0 2px 4px #18233408, 0 6px 18px #1823340a;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #141517;
+  --panel: #202124;
+  --card: #292b2f;
+  --line: #393c41;
+  --hover: #35383e;
+  --ink: #f3f4f5;
+  --mute: #b1b6bf;
+  --edge: #8791a2;
+  --dot: #34363a;
+  --blue: #a0bcff;
+  --brand: #385ec8;
+  --tint: #293651;
+  --green: #6fc79f;
+  --red: #ff9087;
+  --amber: #edb573;
+  --purple: #c0a7ed;
+  --shadow: 0 2px 6px #0002, 0 8px 16px #0002;
+}
+dialog {
+  color: var(--ink);
+}
+.health {
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-weight: 550;
+}
+header .primary,
+.primary {
+  background: var(--ink);
+  color: var(--panel);
+  box-shadow: none;
+}
+header .primary:hover,
+.primary:hover {
+  background: var(--brand);
+  color: white;
+}
+header .command {
+  background: var(--card);
+}
+header .logo {
+  font-weight: 680;
+}
+header .name {
+  color: var(--ink);
+}
+header button:not(.primary) {
+  color: var(--mute);
+}
+header button:not(.primary):hover {
+  color: var(--ink);
+}
+@media (max-width: 600px) {
+  header .command,
+  header .health {
+    margin: 0;
+  }
+  header button:not(.primary) {
+    padding-inline: 7px;
+  }
+}
+/* Canvas and library */
+.board {
+  background: var(--canvas);
+}
+.palette {
+  background: var(--panel);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.palette h3 {
+  color: var(--ink);
+  letter-spacing: -0.035em;
+  font-size: 16px;
+  text-transform: none;
+}
+.palette summary {
+  color: var(--mute);
+  font-weight: 550;
+}
+.palette button svg:first-child {
+  filter: none;
+}
+.palette button svg:last-child {
+  opacity: 0.55;
+}
+.palette details + details {
+  border-top: 1px solid var(--line);
+  margin-top: 12px;
+}
+.palette input {
+  background: var(--card);
+}
+.tools,
+.board .react-flow__controls,
+.board .react-flow__minimap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 9px;
+  overflow: hidden;
+}
+.board .react-flow {
+  --xy-edge-stroke: var(--edge);
+  --xy-edge-stroke-width: 1.4;
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-background-color-hover: var(--hover);
+  --xy-minimap-background-color: var(--panel);
+}
+.board .react-flow__controls-button {
+  border-radius: 0;
+}
+.board .react-flow__attribution {
+  background: var(--panel);
+  color: var(--mute);
+}
+.board .react-flow__edge:focus-visible .react-flow__edge-path,
+.board .react-flow__edge.selected .react-flow__edge-path {
+  stroke: var(--blue);
+  stroke-width: 2.5;
+}
+.nodecard {
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  border-radius: 11px;
+  padding: 12px;
+  border: 1px solid color-mix(in srgb, var(--edge) 38%, var(--panel));
+}
+.nodecard strong {
+  font-size: 14px;
+  font-weight: 620;
+}
+.nodecard .led {
+  box-shadow: none;
+}
+.module-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--panel);
+}
+.nodecard .reading,
+.metrics b {
+  font-family: "Inter Variable", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.nodecard .reading {
+  font-size: 20px;
+  font-weight: 570;
+  letter-spacing: -0.045em;
+}
+.nodecard .bar {
+  height: 5px;
+  mask: repeating-linear-gradient(90deg, black 0 5px, transparent 5px 7px);
+  border-radius: 0;
+}
+.nodecard .bar div {
+  min-width: 0;
+}
+.nodecard .nodrag button {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 3px 5px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+.nodecard .react-flow__handle {
+  background: var(--panel);
+  border-color: var(--edge);
+  width: 10px;
+  height: 10px;
+}
+.nodecard .react-flow__handle:hover {
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.board .react-flow__node:focus-visible .nodecard,
+.selected .nodecard {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+.board .highlight path,
+.board .react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--blue);
+}
+.transport .cache {
+  font-weight: 600;
+}
+.workspace .transport button:not(.primary),
+.workspace .transport select {
+  box-shadow: 0 1px 1px #1111;
+}
+.telemetry .metrics {
+  background: var(--panel);
+}
+.telemetry .metrics b {
+  font-weight: 580;
+  letter-spacing: -0.045em;
+}
+.telemetry .metrics section {
+  transition: background-color 0.15s;
+}
+.telemetry .metrics section:hover {
+  background: var(--card);
+}
+.telemetry .chart-label {
+  font-weight: 500;
+  color: var(--mute);
+}
+.telemetry .chart-label i {
+  border-radius: 2px;
+}
+.telemetry .strip {
+  background: var(--card);
+}
+@media (min-width: 1101px) {
+  .telemetry .metrics section {
+    padding-inline: 24px;
+  }
+  .telemetry .metrics b {
+    font-size: 24px;
+  }
+  .palette {
+    width: 212px;
+    padding: 20px 14px;
+  }
+}
+@media (max-width: 600px) {
+  .board .controls-panel {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: 63dvh;
+    border-radius: 16px 16px 0 0;
+    z-index: 40;
+  }
+  .controls-panel button,
+  .controls-panel input,
+  .controls-panel select,
+  .board .tools button {
+    min-height: 44px;
+  }
+  .nodecard .node-actions {
+    display: none;
+  }
+  .board .react-flow__controls-button {
+    height: 40px;
+    width: 40px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nodecard {
+    animation: seat 0.22s ease-out;
+  }
+  @keyframes seat {
+    from {
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+  }
+  @keyframes pulseFault {
+    from {
+      background: color-mix(in srgb, var(--red) 14%, var(--panel));
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.library-search {
+  position: relative;
+}
+.library-search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--mute);
+  pointer-events: none;
+}
+.library-search input {
+  padding-left: 31px;
+}
+.library-search input::placeholder {
+  color: var(--mute);
+}
+.palette summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.palette summary::-webkit-details-marker {
+  display: none;
+}
+.palette details:not([open]) summary svg {
+  transform: rotate(-90deg);
+}
+.palette button {
+  padding-block: 9px;
+}
+.palette button:hover {
+  background: var(--card);
+}
+.logo i {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--blue) 0 6px,
+    transparent 6px 9px
+  );
+}
+.workspace .transport input[type="range"] {
+  appearance: none;
+  height: 34px;
+  border: 0;
+  background:
+    linear-gradient(var(--blue), var(--blue)) left center no-repeat,
+    linear-gradient(var(--line), var(--line)) left center no-repeat,
+    repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px 5%) left
+      95% no-repeat;
+  border-radius: 0;
+}
+.transport input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 20px;
+  background: var(--blue);
+  border: 2px solid var(--panel);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--blue);
+}
+.transport input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 18px;
+  background: var(--blue);
+  border: 2px solid var(--panel);
+  border-radius: 4px;
+}
+@media (min-width: 1101px) and (min-height: 810px) {
+  .telemetry .metrics svg {
+    margin-top: 9px;
+    height: 44px;
+  }
+  .telemetry .metrics section {
+    padding-block: 14px 10px;
+  }
+}
+@media (max-width: 600px) {
+  .telemetry .metrics section:first-child:after {
+    display: none;
+  }
+  .board .tools {
+    left: 50%;
+    transform: translateX(-50%);
+    top: -51px;
+    padding: 0;
+  }
+  .board .tools button {
+    min-width: 44px;
+  }
+  header button:not(.primary) {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .board {
+    margin-top: 57px;
+  }
+  .workspace .transport :is(button, select, input[type="number"]) {
+    height: 40px;
+  }
+  .board .controls-panel.sheet {
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  .board .controls-panel.sheet.opposite {
+    bottom: auto;
+    top: 0;
+    border-radius: 0 0 16px 16px;
+  }
+}
+main {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 921px) and (max-width: 1024px) {
+  .workspace .transport {
+    flex-wrap: wrap;
+    padding-inline: 6px;
+    gap: 5px;
+  }
+  .workspace .transport input[type="range"] {
+    min-width: 28px;
+  }
+  .workspace .transport button {
+    padding-inline: 5px;
+  }
+  .workspace .transport label {
+    margin: 0;
+  }
+  .workspace .transport .sim {
+    padding: 0;
+  }
+  .workspace .transport input[type="number"] {
+    width: 88px;
+  }
+}
+.telemetry .strip button {
+  min-height: 0;
+}
+.telemetry .strip button {
+  padding-block: 3px;
+}
+@media (max-width: 375px) {
+  header .name {
+    width: clamp(88px, 28vw, 104px);
+  }
+  header button:not(.primary) {
+    min-width: 35px;
+    padding-inline: 5px;
+  }
+  header .command {
+    gap: 2px;
+  }
+  header .primary {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  header .health {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .workspace .transport {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .workspace .transport button {
+    padding-inline: 5px;
+  }
+  .workspace .transport select {
+    padding-inline: 4px;
+  }
+  .workspace .transport .sim {
+    padding: 0;
+  }
+  .workspace .transport label {
+    gap: 3px;
+  }
+  .workspace .transport input[type="number"] {
+    width: 70px;
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 350px) {
+  header .health svg {
+    display: none;
+  }
+  header .name {
+    width: 82px;
+  }
+  header {
+    gap: 3px;
+  }
+  .workspace .transport button {
+    gap: 4px;
+  }
+}

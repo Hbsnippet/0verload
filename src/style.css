@@ -1,24 +1,16 @@
 @import "tailwindcss";
-@import "@fontsource-variable/geist";
+@import "@fontsource-variable/inter";
 @import "@fontsource-variable/geist-mono";
 :root {
-  --panel: #101216;
-  --line: #2a2e35;
-  --card: #16191e;
-  --mute: #949ba6;
-  --blue: #60a5fa;
-  --green: #34d399;
-  --red: #f87171;
-  --amber: #fbbf24;
-  color: #f1f3f5;
-  background: #0b0d10;
+  color: var(--ink);
+  background: var(--canvas);
   font:
-    14px "Geist Variable",
+    14px "Inter Variable",
     sans-serif;
 }
 body {
   margin: 0;
-  color-scheme: dark;
+  color-scheme: inherit;
 }
 main {
   height: 100dvh;
@@ -61,7 +53,7 @@ header {
   height: 23px;
   background: repeating-linear-gradient(
     90deg,
-    #858aff 0 6px,
+    var(--brand) 0 6px,
     transparent 6px 9px
   );
   transform: skew(-20deg);
@@ -73,7 +65,7 @@ input {
   font: inherit;
   border-radius: 7px;
   padding: 7px 10px;
-  color: #cdd2dc;
+  color: var(--ink);
   min-width: 0;
 }
 button,
@@ -89,29 +81,29 @@ button svg {
 }
 button:hover,
 select:hover {
-  background: #242832;
-  color: white;
+  background: var(--hover);
+  color: var(--ink);
 }
 button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 :focus-visible {
-  outline: 2px solid #818cf8;
+  outline: 2px solid var(--blue);
 }
 .primary,
 .primary:hover {
-  background: #7377f5;
+  background: var(--brand);
   color: white;
   padding: 9px 15px;
   box-shadow: inset 0 1px #ffffff40;
 }
 .primary:hover {
-  background: #818cf8;
+  background: var(--brand);
 }
 .health {
   border-radius: 22px;
-  background: #12241f;
+  background: var(--panel);
   padding: 6px 11px;
   font-size: 13px;
 }
@@ -140,10 +132,10 @@ h3 {
   cursor: grab;
 }
 .palette button:hover {
-  border-color: #595f72;
+  border-color: var(--edge);
 }
 .palette svg:last-child {
-  color: #636974;
+  color: var(--mute);
   width: 13px;
 }
 p,
@@ -165,7 +157,7 @@ p {
   z-index: 6;
   border: 1px solid var(--line);
   border-radius: 10px;
-  box-shadow: 0 6px 18px #0004;
+  box-shadow: var(--shadow);
 }
 .tools {
   top: 16px;
@@ -200,14 +192,14 @@ input,
 select,
 .transport button:not(.primary) {
   border: 1px solid var(--line);
-  background: #1b1f25;
+  background: var(--card);
 }
 input {
-  color: white;
+  color: var(--ink);
 }
 input[type="range"] {
   padding: 0;
-  accent-color: #818cf8;
+  accent-color: var(--blue);
   flex: 1;
   max-width: 360px;
 }
@@ -215,22 +207,22 @@ input[type="range"] {
   bottom: 20px;
   left: 30%;
   padding: 12px;
-  background: #3c2225;
+  background: var(--line);
 }
 .nodecard {
   width: 182px;
   background: var(--card);
-  border: 1px solid #373d47;
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px 13px 9px;
-  box-shadow: 0 6px 18px #0004;
+  box-shadow: var(--shadow);
 }
 .nodecard strong {
   font-size: 15px;
   font-weight: 600;
 }
 .selected .nodecard {
-  outline: 2px solid #818cf8;
+  outline: 2px solid var(--blue);
 }
 .nodecard button {
   padding: 4px 2px;
@@ -257,7 +249,7 @@ input[type="number"],
 }
 .bar {
   height: 4px;
-  background: #30343d;
+  background: var(--hover);
   border-radius: 3px;
   overflow: hidden;
   margin: 7px 0;
@@ -269,18 +261,18 @@ input[type="number"],
 .nodecard .react-flow__handle {
   width: 11px;
   height: 11px;
-  border: 2px solid #8191af;
-  background: #181e2a;
+  border: 2px solid var(--edge);
+  background: var(--card);
   min-height: 0 !important;
 }
 .board .react-flow {
   background: transparent;
-  --xy-edge-stroke: #465875;
+  --xy-edge-stroke: var(--edge);
   --xy-edge-stroke-width: 2;
-  --xy-controls-button-background-color: #16191e;
-  --xy-controls-button-color: #ddd;
-  --xy-controls-button-border-color: #30343d;
-  --xy-minimap-background-color: #171a20;
+  --xy-controls-button-background-color: var(--panel);
+  --xy-controls-button-color: var(--ink);
+  --xy-controls-button-border-color: var(--hover);
+  --xy-minimap-background-color: var(--card);
 }
 .board .react-flow__minimap svg {
   width: 130px;
@@ -300,7 +292,7 @@ input[type="number"],
 }
 .transport .cache {
   margin-left: auto;
-  color: #b2b6ff;
+  color: var(--blue);
 }
 .metrics {
   display: grid;
@@ -352,7 +344,7 @@ header .name:hover {
   display: flex;
   align-items: center;
   gap: 6px;
-  color: #cdd2dc;
+  color: var(--ink);
   font-size: 13px;
 }
 .preset select {
@@ -362,7 +354,7 @@ header .name:hover {
   opacity: 0;
 }
 .preset:focus-within {
-  outline: 2px solid #818cf8;
+  outline: 2px solid var(--blue);
 }
 nav {
   margin-right: auto;
@@ -383,7 +375,7 @@ dialog::backdrop {
 .nodecard small {
   white-space: nowrap;
 }
-.nodecard .nodrag {
+.nodecard .node-actions {
   gap: 0;
 }
 .nodecard .nodrag svg {
@@ -568,12 +560,12 @@ dialog::backdrop {
   }
 }
 .nodecard .nodrag button:hover {
-  background: #343946;
+  background: var(--line);
 }
 .metrics label {
   font-weight: 500;
 }
 button.cache:not(:disabled):hover,
 .transport button:not(.primary):hover {
-  background: #292d37;
+  background: var(--hover);
 }
