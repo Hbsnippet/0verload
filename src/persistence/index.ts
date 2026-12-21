@@ -1,6 +1,6 @@
 import { documentSchema, type Graph } from "../schemas";
 import { preset } from "../templates";
-export function load() {
+export function load(): Graph {
   try {
     return documentSchema.parse(JSON.parse(localStorage.overload));
   } catch {

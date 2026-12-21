@@ -1,3 +1,4 @@
+import { transit } from "../engine";
 import {
   Background,
   Controls,
@@ -17,9 +18,26 @@ import { Transport } from "./Transport";
 import Flow from "../renderer/Flow";
 import { issue, kinds, type Kind, type Item } from "../schemas";
 import { node, layout } from "../templates";
-import { doc, edit, notify, set, undo, useDoc, reset } from "../stores";
+import { live, doc, edit, notify, set, undo, useDoc, reset } from "../stores";
 const types = { card: Card };
 function Editor() {
+  const [filter, search] = useState("");
+  function highlight(id: string) {
+    document
+      .querySelectorAll<SVGGElement>(".react-flow__edge")
+      .forEach((el) =>
+        el.classList.toggle(
+          "highlight",
+          !!id && !!el.dataset.id?.split(">").includes(id),
+        ),
+      );
+  }
+  const [route, show] = useState<Edge>();
+  const rate = live((x) => (route ? x.s?.flows[route.id] : 0));
+  const dest = gTarget(route?.target);
+  function gTarget(id?: string) {
+    return doc().g.nodes.find((n) => n.id === id);
+  }
   const { g, fit, demo, notice } = useDoc();
   const flow = useReactFlow<Node<Item>, Edge>();
   const [selected, select] = useState(""),
@@ -29,11 +47,11 @@ function Editor() {
     const resize = () => {
       rotate(innerWidth <= 600);
       if (innerWidth <= 920) toggle(false);
-      set({ fit: doc().fit + 1 });
+      if (innerWidth <= 600 !== portrait) set({ fit: doc().fit + 1 });
     };
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
-  }, []);
+  }, [portrait]);
   const nodes = useMemo(
     () =>
       g.nodes.map((data) => ({
@@ -69,9 +87,13 @@ function Editor() {
         flow.fitView({
           padding: 0.14,
           maxZoom: portrait
-            ? 0.72
+            ? Math.min(
+                0.72,
+                document.querySelector(".board")!.clientHeight /
+                  (Math.max(...doc().g.nodes.map((n) => n.x), 0) * 0.76 + 185),
+              )
             : Math.min(
-                1.25,
+                1.07,
                 document.querySelector(".board")!.clientWidth /
                   (Math.max(...doc().g.nodes.map((n) => n.x), 0) -
                     Math.min(...doc().g.nodes.map((n) => n.x), 0) +
@@ -105,8 +127,8 @@ function Editor() {
     )
       p.y += 150;
     const id = crypto.randomUUID();
-    edit((a) => a.nodes.push(node(type, id, p.x, p.y)), x === undefined);
-    select(id);
+    edit((a) => a.nodes.push(node(type, id, p.x, p.y)));
+    select(x === undefined ? id : "");
     if (innerWidth <= 920) toggle(false);
   }
   function change(copy = false) {
@@ -149,12 +171,14 @@ function Editor() {
             !links.includes(e.source + ">" + e.target),
         );
       }
-    }, copy);
+    });
     select("");
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
+      if (e.key === "Escape" && innerWidth <= 920) toggle(false);
       if (
+        document.querySelector("dialog[open]") ||
         (e.target as Element).closest(
           "input,select,textarea,[contenteditable],dialog",
         ) ||
@@ -181,22 +205,54 @@ function Editor() {
     <div className="workspace flex min-h-0">
       {palette && !demo && (
         <aside className="palette">
-          <h3>Components</h3>
-          {kinds.map((type) => {
-            const Icon = icons[type];
-            return (
-              <button
-                key={type}
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData("component", type)}
-                onClick={() => add(type)}
-              >
-                <Icon color={colors[type]} />
-                {type}
-                <GripVertical className="ml-auto" size={14} />
-              </button>
-            );
-          })}
+          <button className="dismiss" onClick={() => toggle(false)}>
+            Close
+          </button>
+          <h3>Library</h3>
+          <input
+            type="search"
+            aria-label="Filter library"
+            placeholder="Filter components"
+            value={filter}
+            onChange={(e) => search(e.target.value)}
+          />
+          {["Compute & routing", "Storage & jobs", "Edge & resilience"].map(
+            (label, index) => {
+              const group = kinds.filter(
+                (type, i) =>
+                  (index === 0
+                    ? i < 3
+                    : index === 1
+                      ? i >= 3 && i < 7
+                      : i >= 7) &&
+                  type.toLowerCase().includes(filter.toLowerCase()),
+              );
+              return (
+                group.length > 0 && (
+                  <details key={label} open={!!filter || index < 2}>
+                    <summary>{label}</summary>
+                    {group.map((type) => {
+                      const Icon = icons[type];
+                      return (
+                        <button
+                          key={type}
+                          draggable
+                          onDragStart={(e) =>
+                            e.dataTransfer.setData("component", type)
+                          }
+                          onClick={() => add(type)}
+                        >
+                          <Icon color={colors[type]} />
+                          {type}
+                          <GripVertical className="ml-auto" size={14} />
+                        </button>
+                      );
+                    })}
+                  </details>
+                )
+              );
+            },
+          )}
           <p>
             Drag or click to add.
             <br />
@@ -225,7 +281,19 @@ function Editor() {
             nodesDraggable={!demo}
             nodesConnectable={!demo}
             elementsSelectable={!demo}
-            onPaneClick={() => select("")}
+            onNodeMouseEnter={(_, n) => highlight(n.id)}
+            onNodeMouseLeave={() => highlight("")}
+            onEdgeMouseEnter={(_, e) => show(e)}
+            onEdgeMouseLeave={() => show(undefined)}
+            onMove={(_, v) =>
+              document
+                .querySelector(".board")
+                ?.classList.toggle("distant", v.zoom < 0.62)
+            }
+            onPaneClick={() => {
+              select("");
+              if (innerWidth <= 920) toggle(false);
+            }}
             onNodeClick={(_, n) => !demo && select(n.id)}
             onNodeDragStop={(_, __, list) =>
               edit((a) =>
@@ -259,6 +327,20 @@ function Editor() {
             />
           </ReactFlow>
           <Flow />
+          {route && dest && (
+            <div className="route">
+              → {dest.name} · {Math.round(rate || 0).toLocaleString()} rps ·{" "}
+              {Math.ceil(
+                (g.network +
+                  dest.delay +
+                  transit(g, gTarget(route.source) ?? dest, dest)) /
+                  20,
+              ) *
+                20 +
+                20}{" "}
+              ms hop
+            </div>
+          )}
           {!demo && (
             <div className="tools">
               <button title="Components" onClick={() => toggle(!palette)}>

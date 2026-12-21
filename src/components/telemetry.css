@@ -1,0 +1,326 @@
+.telemetry .metrics {
+  grid-template-columns: 1.37fr repeat(3, 1fr);
+  border-color: #2a2e35;
+}
+.telemetry .metrics section {
+  display: block;
+  padding: 11px 21px 6px;
+  cursor: crosshair;
+  min-width: 0;
+}
+.telemetry .metrics svg {
+  height: 38px;
+  display: block;
+  margin-top: 1px;
+}
+.telemetry .metrics b {
+  font-size: 21px;
+  letter-spacing: -0.05em;
+  font-weight: 540;
+}
+.telemetry .metrics small {
+  color: #aab3bf;
+  font-size: 12px;
+}
+.telemetry .series {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(10px, 3vw, 50px);
+  white-space: nowrap;
+  position: relative;
+}
+.chart-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b7bfcc;
+  line-height: 20px;
+  font-size: 13px;
+}
+.chart-label i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+.telemetry time {
+  position: absolute;
+  right: 0;
+  top: 1px;
+  color: #c6cfde;
+  font:
+    12px "Geist Mono Variable",
+    monospace;
+}
+.telemetry .strip {
+  height: 34px;
+  gap: 16px;
+  padding: 0 15px;
+  font-size: 11.5px;
+}
+.telemetry .strip button {
+  padding: 5px;
+  min-height: 32px;
+  color: #c7cdd7;
+  font-weight: 500;
+  font-family: "Geist Variable", sans-serif;
+}
+.telemetry .strip svg {
+  width: 15px;
+}
+.telemetry .strip .ml-auto {
+  white-space: nowrap;
+}
+.telemetry .strip span:last-child {
+  white-space: nowrap;
+}
+.telemetry .timeline-details {
+  width: min(96vw, 520px);
+  max-width: none;
+  max-height: 80dvh;
+  padding: 21px 24px;
+  line-height: 1.55;
+}
+.timeline-details > div:not(.replay-results) {
+  padding: 9px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.replay-results {
+  margin-bottom: 22px;
+}
+.replay-results > div {
+  padding: 10px 14px;
+  background: #1a1f26;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin: 8px 0;
+}
+.replay-results > div > div {
+  color: #b2bdca;
+  font-size: 13px;
+}
+.replay-results > div > .mono {
+  margin-top: 6px;
+  color: #e5e9f3;
+}
+.workspace .transport {
+  padding: 11px 18px;
+  gap: 10px;
+}
+.workspace .transport :is(button, select, input[type="number"]) {
+  height: 36px;
+}
+.workspace .transport button {
+  transition:
+    background-color 150ms,
+    color 150ms;
+}
+.workspace .transport .primary {
+  width: 39px;
+  padding: 0;
+}
+.workspace .transport input[type="range"] {
+  accent-color: #9388ff;
+  max-width: 440px;
+  min-width: 62px;
+  cursor: pointer;
+}
+.workspace .transport .cache {
+  border-color: #414064;
+  background-color: #24253e;
+  color: #c5c4ff;
+}
+.workspace .transport label {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+  margin-left: 6px;
+  color: #c3cad5;
+}
+.workspace .transport .sim {
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.2;
+  align-items: center;
+  padding: 0 4px;
+}
+.workspace .transport .sim small {
+  font-size: 10px;
+  letter-spacing: 0.03em;
+}
+.workspace .transport strong {
+  font-weight: 520;
+  color: #dee3ed;
+  line-height: 1.3;
+  flex: 1;
+  text-align: center;
+  font-size: 15px;
+}
+.workspace .transport .focus-exit {
+  display: none;
+}
+body.focus .workspace .transport .focus-exit {
+  display: flex;
+}
+@media (max-width: 1200px) {
+  .workspace .transport {
+    gap: 8px;
+    padding: 10px;
+  }
+  .workspace .transport label {
+    margin-left: 0;
+    padding-left: 6px;
+  }
+  .workspace .transport button {
+    padding: 7px;
+  }
+  .telemetry .metrics section {
+    padding-inline: 12px;
+  }
+}
+@media (max-height: 800px) {
+  .telemetry .metrics svg {
+    height: 32px;
+  }
+  .telemetry .metrics section {
+    padding-block: 7px 4px;
+  }
+  .workspace .transport {
+    padding-block: 8px;
+  }
+}
+@media (max-width: 1024px) {
+  .telemetry .series {
+    gap: 12px;
+  }
+  .telemetry .metrics b {
+    font-size: 18px;
+  }
+  .telemetry .metrics section {
+    padding-inline: 9px;
+  }
+  .workspace .transport label {
+    border-left: none;
+    padding-left: 0;
+  }
+}
+@media (max-width: 920px) {
+  .telemetry time {
+    display: none;
+  }
+  .workspace .transport strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 790px) {
+  .telemetry .metrics section {
+    padding: 5px 6px;
+  }
+  .telemetry .metrics b {
+    font-size: 14px;
+  }
+  .telemetry .metrics small {
+    font-size: 10px;
+  }
+  .telemetry .metrics svg {
+    height: 23px;
+  }
+  .telemetry .metrics .chart-label {
+    font-size: 11px;
+    gap: 4px;
+    line-height: 18px;
+  }
+  .telemetry .metrics .chart-label i {
+    width: 5px;
+    height: 5px;
+  }
+  .telemetry .strip {
+    height: 31px;
+    padding: 0 8px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .telemetry .series {
+    gap: 6px;
+  }
+  .workspace .transport {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .workspace .transport strong {
+    order: 9;
+    min-width: 100%;
+    min-height: 32px;
+    display: grid;
+    place-content: center;
+  }
+}
+@media (max-width: 620px) {
+  .telemetry .metrics {
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+  }
+  .telemetry .metrics section {
+    padding: 4px;
+  }
+  .telemetry .metrics .chart-label {
+    font-size: 10px;
+    letter-spacing: -0.025em;
+  }
+  .telemetry .metrics b {
+    font-size: 13px;
+  }
+  .telemetry .metrics .series {
+    flex-direction: column;
+    gap: 0;
+    min-height: 36px;
+  }
+  .telemetry .metrics .series > div {
+    line-height: 17px;
+  }
+  .telemetry .metrics section:first-child .series > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .telemetry .metrics section:first-child .series small {
+    display: none;
+  }
+  .telemetry .metrics section:first-child .series .chart-label {
+    font-size: 0;
+    gap: 3px;
+  }
+  .telemetry .metrics section:first-child .chart-label:after {
+    content: "In";
+    font-size: 10px;
+  }
+  .telemetry .metrics section:first-child .completed .chart-label:after {
+    content: "Out";
+    font-size: 10px;
+  }
+  .telemetry .metrics section:first-child:after {
+    position: absolute;
+    right: 6px;
+    top: 42px;
+    content: "rps";
+    font-size: 10px;
+    color: #d9e2ea;
+  }
+  .telemetry .metrics section:first-child {
+    position: relative;
+  }
+  .workspace .transport input[type="range"] {
+    min-width: 40px;
+  }
+}
+@media (max-width: 620px) {
+  .telemetry .metrics section:first-child:after {
+    right: auto;
+    left: 4px;
+    top: 42px;
+    background: #11151a;
+    line-height: 13px;
+    padding: 0 2px;
+    border-radius: 3px;
+  }
+}

@@ -9,6 +9,33 @@ import {
 import { cache } from "../templates";
 import { demo, doc, edit, live, reset, set, useDoc } from "../stores";
 import { Field } from "./Fields";
+function Caption({ sec }: { sec: number }) {
+  const dbDrops = live((d) => !!d.s?.nodes.d?.drops);
+  const waiting = live((d) => !!d.s?.depth);
+  const errors = live((d) => !!d.s?.error);
+  const text =
+    sec >= 45
+      ? "demo complete · " +
+        (waiting || errors
+          ? "Check remaining pressure"
+          : "Throughput recovered")
+      : sec >= 34
+        ? waiting || errors
+          ? "New replica online · draining the API queue"
+          : "Two healthy APIs split the load again"
+        : sec >= 24
+          ? "API 01 offline · one server takes all traffic"
+          : sec >= 13
+            ? waiting || errors
+              ? "Cache absorbs reads · the database queue is draining"
+              : "Cache hits bypass the database"
+            : dbDrops
+              ? "Database buffer full · excess reads dropped"
+              : sec >= 3
+                ? "Read demand rises toward 100k rps"
+                : "Baseline · traffic split across two APIs";
+  return <strong aria-live="polite">{text}</strong>;
+}
 export function Transport({ settings }: { settings: () => void }) {
   const { g, paused, demo: running } = useDoc(),
     sec = live((x) => Math.floor((x.s?.time || 0) / 1000));
@@ -23,30 +50,26 @@ export function Transport({ settings }: { settings: () => void }) {
       >
         {paused ? <Play /> : <Pause />}
       </button>
-      <button title="Reset" onClick={() => (running ? demo() : reset())}>
-        <RotateCcw />
-      </button>
-      <span className="mono">
+      {!running && (
+        <button title="Reset" onClick={reset}>
+          <RotateCcw />
+        </button>
+      )}
+      <span className="mono sim" title="Simulated time">
+        <small>SIM TIME</small>
         {String(Math.floor(sec / 60)).padStart(2, "0")}:
         {String(sec % 60).padStart(2, "0")}
       </span>
       {running ? (
         <>
-          <strong>
-            {sec >= 45
-              ? "Recovered · demo complete"
-              : sec >= 34
-                ? "Replica added · recovering"
-                : sec >= 24
-                  ? "API 01 offline · failover"
-                  : sec >= 13
-                    ? "Shared cache inserted"
-                    : sec >= 3
-                      ? "Ramping to 100k rps"
-                      : "Baseline traffic"}
-          </strong>
-          <button onClick={() => demo()}>Restart</button>
-          <button onClick={() => demo(true)}>Exit demo</button>
+          <Caption sec={sec} />
+          <button onClick={() => demo()}>
+            <RotateCcw />
+            Restart
+          </button>
+          <button className="focus-exit" onClick={() => demo(true)}>
+            Exit demo
+          </button>
         </>
       ) : (
         <>

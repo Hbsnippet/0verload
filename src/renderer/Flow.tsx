@@ -51,7 +51,19 @@ export default function Flow() {
             paths.set(path, data);
           }
           const m = s?.nodes[key.split(">")[1]];
-          const color = m?.drops ? "#F87171" : m?.depth ? "#FBBF24" : "#60A5FA";
+          if (
+            doc().g.nodes.some(
+              (n) =>
+                (n.down || doc().g.outages?.includes(n.region ?? "East")) &&
+                key.split(">").includes(n.id),
+            )
+          )
+            return;
+          const color = m?.drops
+            ? "#F87171"
+            : m?.depth || (m?.util ?? 0) >= 90
+              ? "#FBBF24"
+              : "#57DEFF";
           const count = Math.ceil(Math.log10(rate + 1) * 1.5);
           for (let i = 0; i < count && budget-- > 0; i++) {
             const p =
@@ -62,7 +74,7 @@ export default function Flow() {
             ctx.fillStyle = color;
             ctx.shadowColor = color;
             ctx.shadowBlur = 7;
-            ctx.arc(p.x - box.left, p.y - box.top, 2.6, 0, 2 * Math.PI);
+            ctx.arc(p.x - box.left, p.y - box.top, 2.3, 0, 2 * Math.PI);
             ctx.fill();
           }
         });

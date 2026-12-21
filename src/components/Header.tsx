@@ -1,140 +1,204 @@
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
-  Undo2,
-  Redo2,
-  Download,
-  Upload,
-  Keyboard,
-  X,
-  Boxes,
+  Command,
+  Share2,
+  Check,
+  Maximize,
+  Minimize,
+  Search,
+  GraduationCap,
+  PanelsTopLeft,
 } from "lucide-react";
 import { documentSchema } from "../schemas";
 import { preset } from "../templates";
-import { edit, notify, replace, undo, useDoc } from "../stores";
-export default function Header() {
-  const { g, past, future, demo } = useDoc();
-  const dialog = useRef<HTMLDialogElement>(null),
-    file = useRef<HTMLInputElement>(null);
-  if (demo) return <strong>Guided demo · 45s</strong>;
+import { edit, notify, replace, undo, useDoc, doc, set } from "../stores";
+export type Panel =
+  "share" | "gallery" | "export" | "link" | "learn" | "hosted" | "";
+export function focusMode() {
+  document.body.classList.toggle("focus");
+  set({ fit: doc().fit + 1 });
+}
+export default function Header({ open }: { open: (m: Panel) => void }) {
+  const { g, past, future, demo, saved } = useDoc();
+  const file = useRef<HTMLInputElement>(null),
+    commands = useRef<HTMLDialogElement>(null);
+  const [q, query] = useState("");
+  const focused = document.body.classList.contains("focus");
+  const show = () => {
+    query("");
+    commands.current?.showModal();
+  };
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && document.body.classList.contains("focus"))
+        focusMode();
+      if (
+        !demo &&
+        (e.metaKey || e.ctrlKey) &&
+        e.key === "k" &&
+        !document.querySelector("dialog[open]")
+      ) {
+        e.preventDefault();
+        show();
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [demo]);
+  const items: [string, string, () => void, boolean?][] = [
+    ["Undo", "⌘ Z", () => undo(), !past.length],
+    ["Redo", "⇧ ⌘ Z", () => undo(true), !future.length],
+    ["Import JSON", "", () => file.current?.click()],
+    [
+      "Export JSON",
+      "",
+      () => {
+        const a = document.createElement("a");
+        a.download = "overload.json";
+        a.href = URL.createObjectURL(
+          new Blob([JSON.stringify(g, null, 2)], { type: "application/json" }),
+        );
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      },
+    ],
+    ["Export SVG or PNG", "", () => open("export")],
+    ...["Read heavy", "Async jobs", "Blank"].map(
+      (name) =>
+        [
+          "Load " + name,
+          "",
+          () => {
+            if (confirm("Replace this architecture?")) replace(preset(name));
+          },
+        ] as [string, string, () => void],
+    ),
+  ];
+  if (import.meta.env.VITE_HOSTED === "1")
+    items.unshift(["Hosted workspace", "", () => open("hosted")]);
+  const matches = items.filter(([name]) =>
+    name.toLowerCase().includes(q.toLowerCase()),
+  );
   return (
     <>
-      <input
-        aria-label="Architecture name"
-        key={g.name}
-        className="name"
-        defaultValue={g.name}
-        maxLength={64}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") e.currentTarget.blur();
-        }}
-        onBlur={(e) => {
-          const v = e.target.value.trim();
-          if (v && v !== g.name) edit((x) => (x.name = v));
-          else e.target.value = g.name;
-        }}
-      />
-      <label className="preset relative">
-        <Boxes size={16} />
-        Presets
-        <select
-          aria-label="Presets"
-          value=""
-          onChange={(e) => {
-            if (confirm("Replace this architecture with a preset?"))
-              replace(preset(e.target.value));
-          }}
-        >
-          <option value="" disabled>
-            Presets
-          </option>
-          {["Read heavy", "Async jobs", "Blank"].map((p) => (
-            <option key={p}>{p}</option>
-          ))}
-        </select>
-      </label>
-      <nav className="flex">
-        <button title="Undo" disabled={!past.length} onClick={() => undo()}>
-          <Undo2 />
-        </button>
-        <button
-          title="Redo"
-          disabled={!future.length}
-          onClick={() => undo(true)}
-        >
-          <Redo2 />
-        </button>
-        <button title="Import JSON" onClick={() => file.current?.click()}>
-          <Upload />
-        </button>
-        <input
-          hidden
-          type="file"
-          accept=".json"
-          ref={file}
-          onChange={async (e) => {
-            const f = e.target.files?.[0];
-            e.target.value = "";
-            if (!f) return;
-            try {
-              if (f.size > 500000) throw Error();
-              const result = documentSchema.parse(JSON.parse(await f.text()));
-              if (confirm("Replace this architecture with the imported graph?"))
-                replace(result);
-            } catch {
-              notify("Invalid Overload JSON. Current graph preserved.");
-            }
-          }}
-        />
-        <button
-          title="Export JSON"
-          onClick={() => {
-            const a = document.createElement("a");
-            a.download = "overload.json";
-            a.href = URL.createObjectURL(
-              new Blob([JSON.stringify(g, null, 2)], {
-                type: "application/json",
-              }),
-            );
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-          }}
-        >
-          <Download />
-        </button>
-        <button title="Shortcuts" onClick={() => dialog.current?.showModal()}>
-          <Keyboard />
-        </button>
-      </nav>
-      <dialog ref={dialog}>
-        <button
-          className="float-right"
-          title="Close help"
-          onClick={() => dialog.current?.close()}
-        >
-          <X />
-        </button>
-        <h3>Keyboard shortcuts</h3>
-        <p>
-          Space · Pause or resume
-          <br />R · Reset simulation
-          <br />F · Fit view
-          <br />
-          Shift + drag · Select multiple
-          <br />
-          Ctrl / ⌘ + D · Duplicate
-          <br />
-          Delete · Remove selected nodes or routes
-          <br />
-          Ctrl / ⌘ + Z · Undo · Shift to redo
-          <br />
-          Esc · Close inspector
-        </p>
-        <p>
-          Drag from a right port to a left port to connect. Select a route and
-          press Delete to disconnect. Select a node to edit limits or simulate
-          failure.
-        </p>
-      </dialog>
+      {demo ? (
+        <strong className="mr-auto">Incident replay</strong>
+      ) : (
+        <>
+          <input
+            className="name"
+            aria-label="Architecture name"
+            key={g.name}
+            maxLength={64}
+            defaultValue={g.name}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
+            onBlur={(e) => {
+              const v = e.target.value.trim();
+              if (v && v !== g.name) edit((x) => (x.name = v));
+              else e.target.value = g.name;
+            }}
+          />
+          <button
+            className="command"
+            title="Commands and shortcuts"
+            onClick={show}
+          >
+            <Command />K
+          </button>
+          <button title="Scenarios" onClick={() => open("gallery")}>
+            <PanelsTopLeft />
+            <span>Scenarios</span>
+          </button>
+          <button title="Learn" onClick={() => open("learn")}>
+            <GraduationCap />
+            <span>Learn</span>
+          </button>
+          <small className="saved ml-auto">
+            {saved ? (
+              <>
+                <Check size={13} />
+                Saved
+              </>
+            ) : (
+              "Local only"
+            )}
+          </small>
+          <button title="Share" onClick={() => open("share")}>
+            <Share2 />
+            <span>Share</span>
+          </button>
+          <input
+            hidden
+            type="file"
+            accept=".json"
+            ref={file}
+            onChange={async (e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (!f) return;
+              try {
+                if (f.size > 500000) throw Error();
+                const result = documentSchema.parse(JSON.parse(await f.text()));
+                if (
+                  confirm("Replace this architecture with the imported graph?")
+                )
+                  replace(result);
+              } catch {
+                notify("Invalid Overload JSON. Current graph preserved.");
+              }
+            }}
+          />
+          <dialog
+            className="commands"
+            ref={commands}
+            onClick={(e) => {
+              if (e.target === commands.current) commands.current.close();
+            }}
+          >
+            <div>
+              <label className="flex gap-2 items-center">
+                <Search size={18} />
+                <input
+                  placeholder="Search commands"
+                  autoFocus
+                  value={q}
+                  onChange={(e) => query(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter")
+                      commands.current?.querySelector("button")?.click();
+                  }}
+                />
+              </label>
+              {matches.map(([name, key, fn, disabled]) => (
+                <button
+                  title={name}
+                  disabled={disabled}
+                  key={name}
+                  onClick={() => {
+                    commands.current?.close();
+                    fn();
+                  }}
+                >
+                  {name}
+                  <kbd>{key}</kbd>
+                </button>
+              ))}
+              <p>
+                Space · Play / pause　 R · Reset　 F · Fit
+                <br />
+                Shift-drag · Select　 Ctrl / ⌘ D · Duplicate
+                <br />
+                Delete · Remove selection　 Esc · Close
+              </p>
+            </div>
+          </dialog>
+        </>
+      )}
+      <button title={focused ? "Exit focus" : "Focus mode"} onClick={focusMode}>
+        {focused ? <Minimize /> : <Maximize />}
+      </button>
     </>
   );
 }

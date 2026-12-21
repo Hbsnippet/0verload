@@ -5,6 +5,8 @@ import type { Snapshot } from "../engine";
 import { cache, preset, replica } from "../templates";
 export const useDoc = create(() => ({
   g: load(),
+  workspace: 0,
+  saved: false,
   past: [] as Graph[],
   future: [] as Graph[],
   id: 0,
@@ -34,9 +36,11 @@ export function edit(fn: (g: Graph) => void, fit = false) {
     notify("Invalid settings or canvas limit reached");
     return;
   }
-  if (!demo && !save(next)) notify("Local storage unavailable");
+  const saved = demo ? doc().saved : save(next);
+  if (!saved && !demo) notify("Local storage unavailable");
   set({
     g: next,
+    saved,
     past: demo ? past : [...past.slice(-59), g],
     future: demo ? doc().future : [],
     fit: doc().fit + Number(fit),
@@ -46,7 +50,7 @@ export function undo(redo = false) {
   const { past, g, future, demo } = doc(),
     next = (redo ? future : past).at(-1);
   if (!next || demo) return;
-  save(next);
+  set({ saved: save(next) });
   set({
     g: next,
     past: redo ? [...past, g] : past.slice(0, -1),
@@ -58,7 +62,14 @@ export function reset() {
   live.setState({ s: undefined, events: [], history: [] });
 }
 export function replace(g: Graph) {
-  edit((next) => Object.assign(next, g), true);
+  const result = documentSchema.safeParse(g);
+  if (!result.success) return notify("Invalid architecture");
+  set({ workspace: doc().workspace + 1 });
+  // Replacing a document must not carry optional policies into the new run.
+  edit((next) => {
+    for (const key of Object.keys(next)) Reflect.deleteProperty(next, key);
+    Object.assign(next, result.data);
+  }, true);
   reset();
 }
 let stage = 0,
@@ -126,6 +137,20 @@ export function receive(s: Snapshot) {
     );
   if (target > stage) {
     stage = target;
+    live.setState(({ events }) => ({
+      events: [
+        (s.time / 1000).toFixed(1) +
+          "s · " +
+          [
+            "",
+            "Traffic ramp",
+            "Inserted shared cache",
+            "API 01 killed",
+            "Replica added",
+          ][stage],
+        ...events.slice(0, 49),
+      ],
+    }));
     if (stage === 2) edit(cache, true);
     if (stage === 3) edit((g) => (g.nodes[2].down = true));
     if (stage === 4) edit((g) => replica(g, "b"), true);

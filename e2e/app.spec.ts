@@ -13,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 test("demo and restore", async ({ page: p }) => {
   await p.getByLabel("Architecture name").fill("Mine");
   await p.getByLabel("Architecture name").press("Enter");
-  await p.getByText("Run demo").click();
+  await p.getByRole("button", { name: "Run demo" }).click();
   await expect(p.locator(".metrics")).toContainText("24,000", {
     timeout: 15000,
   });
@@ -23,10 +23,18 @@ test("demo and restore", async ({ page: p }) => {
   await expect(p.locator(".metrics")).toContainText("40.00", {
     timeout: 16000,
   });
-  await expect(p.locator(".metrics section").nth(1)).toContainText("100,000", {
+  await expect(p.locator(".metrics .completed")).toContainText("100,000", {
     timeout: 16000,
   });
   await expect(p.getByText(/demo complete/)).toBeVisible({ timeout: 15000 });
+  await p.getByRole("button", { name: "Compare windows" }).click();
+  await expect(p.locator(".replay-results")).toContainText(
+    "12,000 → 100,000 rps",
+  );
+  await expect(p.locator(".replay-results")).toContainText(
+    "60,000 → 100,000 rps",
+  );
+  await p.getByTitle("Close timeline").click();
   await p.getByText("Restart").click();
   await expect(p.locator(".nodecard")).toHaveCount(5);
   await p.locator("header").getByText("Exit demo").click();
@@ -39,15 +47,18 @@ test("edit and exchange", async ({ page: p }) => {
   await capacity.press("Enter");
   await p.keyboard.press("Control+z");
   await expect(capacity).toHaveValue("12000");
+  await p.getByTitle("Commands and shortcuts").click();
   await p.getByTitle("Redo").click();
   await p.reload();
   await p.locator(".nodecard strong").filter({ hasText: "Database" }).click();
   await expect(capacity).toHaveValue("31000");
   await p.keyboard.press("Escape");
   const download = p.waitForEvent("download");
+  await p.getByTitle("Commands and shortcuts").click();
   await p.getByTitle("Export JSON").click();
   const path = await (await download).path();
-  await p.getByLabel("Presets").selectOption("Blank");
+  await p.getByTitle("Commands and shortcuts").click();
+  await p.getByTitle("Load Blank").click();
   await expect(p.locator(".nodecard")).toHaveCount(0);
   const file = p.locator("input[type=file]");
   await file.setInputFiles({
@@ -58,11 +69,12 @@ test("edit and exchange", async ({ page: p }) => {
   await expect(p.getByRole("alert")).toContainText("Invalid");
   await file.setInputFiles(path!);
   await expect(p.locator(".nodecard")).toHaveCount(5);
-  await p.getByLabel("Presets").selectOption("Async jobs");
+  await p.getByTitle("Commands and shortcuts").click();
+  await p.getByTitle("Load Async jobs").click();
   await expect(p.locator(".nodecard")).toHaveCount(6);
-  await p.getByLabel("Presets").press("f");
+  await p.getByLabel("Filter library").press("f");
   await expect(p.getByTitle("Pause")).toBeVisible();
-  await p.getByLabel("Presets").blur();
+  await p.getByLabel("Filter library").blur();
   await p.keyboard.press("Space");
   await expect(p.getByTitle("Play", { exact: true })).toBeVisible();
 });
@@ -147,7 +159,7 @@ test("spike, manual recovery and restore", async ({ page: p }) => {
   await p.getByTitle("Kill API 01").click();
   await expect(p.locator(".metrics")).toContainText("40.00");
   await p.getByTitle("Scale API 02").click();
-  await expect(p.locator(".metrics section").nth(1)).toContainText("100,000");
+  await expect(p.locator(".metrics .completed")).toContainText("100,000");
   await p.getByTitle("Restore API 01").click();
   await expect(p.locator(".health")).toHaveText("Healthy");
   await p.getByTitle("Reset", { exact: true }).click();

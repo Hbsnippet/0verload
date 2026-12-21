@@ -1,0 +1,168 @@
+dialog.olPortable {
+  margin: auto;
+  width: 580px;
+  max-width: 94vw;
+  max-height: 91dvh;
+  color: #f3f5ff;
+  background: #13161c;
+  border: 1px solid #30343e;
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: 0 24px 96px #0008;
+  font-size: 14px;
+  overscroll-behavior: contain;
+}
+.olPortable::backdrop {
+  background: #05070bc9;
+}
+dialog.olgallery {
+  width: 830px;
+}
+.olTitle,
+.olActions,
+.olChecks,
+.olChecks label,
+.olSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.olTitle {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.olPortable h2 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.35px;
+}
+.olActions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.olPortable button {
+  font-size: 13px;
+  min-height: 34px;
+}
+.olPortable p,
+.olPortable [role="status"]:not(:empty) {
+  line-height: 1.55;
+  color: #aeb5c2;
+  font-size: 13px;
+  margin: 12px 0;
+}
+.olPreview {
+  width: 100%;
+  height: 205px;
+  object-fit: contain;
+  background: #0c0e13;
+  border: 1px solid #30343c;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+.olChecks {
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.olChecks label {
+  color: #dde1eb;
+  font-size: 13px;
+  gap: 7px;
+}
+.olChecks input {
+  accent-color: #818cf8;
+}
+.olSearch,
+.olURL {
+  border-radius: 8px;
+  background: #0c0e13;
+  border: 1px solid #323641;
+  padding: 3px 11px;
+  width: 100%;
+}
+.olSearch input {
+  border: 0;
+  flex: 1;
+  background: none;
+  padding-left: 0;
+}
+.olSearch:focus-within {
+  outline: 2px solid #818cf8;
+}
+.olSearch input:focus {
+  outline: none;
+}
+.olLibrary {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 14px;
+}
+.olOptions {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-height: 460px;
+  overflow: auto;
+}
+.olOptions button,
+.olStages button {
+  border: 1px solid transparent;
+  justify-content: start;
+  text-align: left;
+  padding: 7px 10px;
+}
+.olOptions button {
+  display: block;
+  font-weight: 550;
+}
+.olOptions small {
+  display: block;
+  font-size: 11px;
+  margin-top: 2px;
+  color: #9da6b7;
+}
+.olStages button {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  white-space: normal;
+}
+.olStages span {
+  font-family: "Geist Mono Variable", monospace;
+  width: 50px;
+  color: #a9b2c3;
+  font-size: 11px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+.olPortable button[aria-pressed="true"] {
+  border-color: #777be36b;
+  background: #262942;
+  color: #e3e4ff;
+}
+.olPortable button[aria-pressed="true"] span {
+  color: #c6caff;
+}
+@media (max-width: 680px) {
+  dialog.olPortable {
+    padding: 14px;
+  }
+  .olLibrary {
+    display: block;
+  }
+  .olOptions {
+    flex-direction: row;
+    margin-bottom: 12px;
+  }
+  .olOptions button {
+    flex-shrink: 0;
+  }
+  .olPreview {
+    height: 154px;
+  }
+  .olPortable button {
+    min-height: 40px;
+  }
+}

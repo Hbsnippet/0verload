@@ -23,13 +23,14 @@ export function node(
             : 120000,
     buffer: 24000,
     ratio: 95,
-    delay: 0,
+    delay: type === "API gateway" ? 20 : 0,
   };
 }
 export function preset(mode = "Read heavy"): Graph {
   const asyncMode = mode === "Async jobs";
   return {
-    version: 1,
+    version: 2,
+    seed: 42,
     name: mode === "Read heavy" ? "Production API" : mode,
     speed: 1,
     rate: 1000,
