@@ -7,8 +7,9 @@ import {
   SlidersHorizontal,
 } from "lucide-react";
 import { cache } from "../templates";
-import { demo, doc, edit, live, reset, set, useDoc } from "../stores";
+import { demo, edit, live, reset, set, useDoc } from "../stores";
 import { Field } from "./Fields";
+let sequence = 0;
 function Caption({ sec }: { sec: number }) {
   const dbDrops = live((d) => !!d.s?.nodes.d?.drops);
   const waiting = live((d) => !!d.s?.depth);
@@ -37,9 +38,13 @@ function Caption({ sec }: { sec: number }) {
   return <strong aria-live="polite">{text}</strong>;
 }
 export function Transport({ settings }: { settings: () => void }) {
-  const { g, paused, demo: running } = useDoc(),
+  const { g, paused, spike, demo: running } = useDoc(),
     sec = live((x) => Math.floor((x.s?.time || 0) / 1000));
-  const rate = (v: number) => edit((x) => (x.rate = v));
+  const demand = spike ? 100000 : g.rate;
+  const rate = (v: number) => {
+    if (spike) set({ spike: 0 });
+    edit((x) => (x.rate = v));
+  };
   return (
     <div className="transport">
       <button
@@ -88,31 +93,28 @@ export function Transport({ settings }: { settings: () => void }) {
           </select>
           <Field
             label="Traffic (rps)"
-            value={g.rate}
+            value={demand}
             max={100000}
             change={rate}
           />
           <input
             aria-label="Traffic slider"
+            style={{
+              backgroundSize: `${demand / 1000}% 3px,100% 3px, 100% 6px`,
+            }}
             type="range"
             min="0"
             max="100000"
-            value={g.rate}
+            value={demand}
             onChange={(e) => rate(+e.target.value)}
           />
           <button
-            title="100k for 5 seconds"
-            onClick={() => {
-              const before = g.rate,
-                id = doc().id;
-              rate(100000);
-              setTimeout(() => {
-                if (doc().id === id && doc().g.rate === 100000) rate(before);
-              }, 5000);
-            }}
+            title={spike ? "End spike" : "100k for 5 simulated seconds"}
+            aria-pressed={!!spike}
+            onClick={() => set({ spike: spike ? 0 : ++sequence })}
           >
             <Zap />
-            Spike
+            {spike ? "Stop" : "Spike"}
           </button>
           <button title="Traffic settings" onClick={settings}>
             <SlidersHorizontal />

@@ -14,6 +14,7 @@ test("demo and restore", async ({ page: p }) => {
   await p.getByLabel("Architecture name").fill("Mine");
   await p.getByLabel("Architecture name").press("Enter");
   await p.getByRole("button", { name: "Run demo" }).click();
+  await expect(p.locator(".chapters [aria-current]")).toContainText("Baseline");
   await expect(p.locator(".metrics")).toContainText("24,000", {
     timeout: 15000,
   });
@@ -27,6 +28,7 @@ test("demo and restore", async ({ page: p }) => {
     timeout: 16000,
   });
   await expect(p.getByText(/demo complete/)).toBeVisible({ timeout: 15000 });
+  await expect(p.locator(".chapters .done")).toHaveCount(5);
   await p.getByRole("button", { name: "Compare windows" }).click();
   await expect(p.locator(".replay-results")).toContainText(
     "12,000 → 100,000 rps",
@@ -110,6 +112,7 @@ test("screens and alignment", async ({ page: p }) => {
     [1440, 900],
     [1920, 1080],
     [390, 844],
+    [921, 768],
   ]) {
     await p.setViewportSize({ width, height });
     await p.reload();
@@ -192,4 +195,128 @@ test.describe("high DPI", () => {
     });
     expect(result).toBeGreaterThan(2);
   });
+});
+
+test("theme follows system until chosen and preserves phone routes", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await p.reload();
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "dark");
+  await p.emulateMedia({ colorScheme: "light" });
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "light");
+  await p.getByTitle("Pause", { exact: true }).click();
+  const routes = p.locator(".react-flow__edge-path");
+  const lengths = () =>
+    routes.evaluateAll((paths) =>
+      paths.map((n) => (n as SVGPathElement).getTotalLength()),
+    );
+  await expect
+    .poll(async () => (await lengths()).filter((l) => l > 10).length)
+    .toBe(5);
+  const initial = await lengths();
+  const time = await p.locator(".sim").innerText();
+  await p.getByTitle("Switch to dark mode").click();
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await lengths()).toEqual(initial);
+  expect(await p.locator(".sim").innerText()).toBe(time);
+  await p.reload();
+  await expect(p.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+test("Space expands library sections without starting a paused run", async ({
+  page,
+}) => {
+  await page.getByTitle("Pause", { exact: true }).click();
+  const group = page
+    .locator("summary")
+    .filter({ hasText: "Edge & resilience" });
+  await group.focus();
+  await page.keyboard.press("Space");
+  await expect(
+    page.locator(".palette").getByText("DNS", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByTitle("Play", { exact: true })).toBeVisible();
+});
+
+test("grid stays legible through zoom, focus, theme and demo changes", async ({
+  page,
+}) => {
+  const grid = page.locator(".canvas-grid");
+  const check = async () => {
+    await expect(grid).toBeVisible();
+    await expect(grid).toHaveCSS("background-image", /radial-gradient/);
+    const pitch = await grid.evaluate((e) =>
+      parseFloat(getComputedStyle(e).backgroundSize),
+    );
+    expect(pitch).toBeGreaterThanOrEqual(12.75);
+    expect(pitch).toBeLessThanOrEqual(25.5);
+  };
+  await check();
+  await page.locator(".react-flow__controls-zoomout").click();
+  await check();
+  await page.getByTitle("Reset zoom to 100%").click();
+  await expect(page.locator(".zoom-readout")).toHaveText("100%");
+  await expect(grid).toHaveCSS("background-size", "17px 17px");
+  await page.getByTitle("Switch to dark mode").click();
+  await page.getByTitle("Focus mode").click();
+  await check();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Run demo" }).click();
+  await check();
+});
+
+test("inspect a pinned metric window while simulation advances", async ({
+  page,
+}) => {
+  await expect(page.locator(".sim")).toContainText("00:01");
+  await page
+    .getByRole("button", { name: "Inspect Error rate history" })
+    .press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Metric history" });
+  const slider = dialog.getByRole("slider");
+  const max = await slider.getAttribute("max");
+  await slider.press("Home");
+  await expect(slider).toHaveValue("0");
+  await dialog.getByRole("button", { name: "Demand" }).click();
+  await expect(dialog.locator("b")).toHaveText("1,000");
+  const time = await page.locator(".sim").innerText();
+  await expect(page.locator(".sim")).not.toHaveText(time);
+  expect(await slider.getAttribute("max")).toBe(max);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});
+
+test("spikes stay temporary during pause, reset and reload", async ({
+  page,
+}) => {
+  const demand = page.getByLabel("Traffic (rps)", { exact: true });
+  await page.getByTitle("Pause", { exact: true }).click();
+  await page.getByText("Spike", { exact: true }).click();
+  await page.waitForTimeout(5100);
+  await expect(demand).toHaveValue("100000");
+  await page.getByTitle("Reset", { exact: true }).click();
+  await expect(demand).toHaveValue("1000");
+  await page.getByText("Spike", { exact: true }).click();
+  await page.getByLabel("Architecture name").fill("Spike test");
+  await page.keyboard.press("Enter");
+  await page.reload();
+  await expect(demand).toHaveValue("1000");
+  await expect(page.getByLabel("Architecture name")).toHaveValue("Spike test");
+});
+
+test("find the dropping service and inspect it during a spike", async ({
+  page,
+}) => {
+  await page.getByText("Spike", { exact: true }).click();
+  const signal = page.locator(".signal");
+  await expect(signal).toContainText("Dropping");
+  await expect(signal).toContainText("Database");
+  await signal.click();
+  await expect(page.locator(".inspector")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByTitle("End spike").click();
+  await expect(page.getByLabel("Traffic (rps)", { exact: true })).toHaveValue(
+    "1000",
+  );
 });

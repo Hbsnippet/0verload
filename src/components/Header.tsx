@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Command,
+  Menu,
+  X,
   Share2,
   Check,
   Maximize,
@@ -20,6 +22,16 @@ export function focusMode() {
 }
 export default function Header({ open }: { open: (m: Panel) => void }) {
   const { g, past, future, demo, saved } = useDoc();
+  const menu = useRef<HTMLDialogElement>(null);
+  const [compact, setCompact] = useState(
+    () => matchMedia("(max-width: 700px)").matches,
+  );
+  useEffect(() => {
+    const media = matchMedia("(max-width: 700px)");
+    const update = () => setCompact(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const file = useRef<HTMLInputElement>(null),
     commands = useRef<HTMLDialogElement>(null);
   const [q, query] = useState("");
@@ -30,7 +42,11 @@ export default function Header({ open }: { open: (m: Panel) => void }) {
   };
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && document.body.classList.contains("focus"))
+      if (
+        e.key === "Escape" &&
+        !document.querySelector("dialog[open], .inspector") &&
+        document.body.classList.contains("focus")
+      )
         focusMode();
       if (
         !demo &&
@@ -79,56 +95,108 @@ export default function Header({ open }: { open: (m: Panel) => void }) {
   const matches = items.filter(([name]) =>
     name.toLowerCase().includes(q.toLowerCase()),
   );
+  const focusButton = (
+    <button title={focused ? "Exit focus" : "Focus mode"} onClick={focusMode}>
+      {focused ? <Minimize /> : <Maximize />}
+      {compact && !demo && "Focus mode"}
+    </button>
+  );
+  const navigation = (
+    <>
+      {" "}
+      <input
+        className="name"
+        aria-label="Architecture name"
+        key={g.name}
+        maxLength={64}
+        defaultValue={g.name}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
+        onBlur={(e) => {
+          const v = e.target.value.trim();
+          if (v && v !== g.name) edit((x) => (x.name = v));
+          else e.target.value = g.name;
+        }}
+      />
+      <button className="command" title="Commands and shortcuts" onClick={show}>
+        <Command />
+        {compact ? "Import, export & more" : "K"}
+      </button>
+      <button title="Scenarios" onClick={() => open("gallery")}>
+        <PanelsTopLeft />
+        <span>Scenarios</span>
+      </button>
+      <button title="Learn" onClick={() => open("learn")}>
+        <GraduationCap />
+        <span>Learn</span>
+      </button>
+      <small className="saved ml-auto">
+        {saved ? (
+          <>
+            <Check size={13} />
+            Saved
+          </>
+        ) : (
+          "Local only"
+        )}
+      </small>
+      <button title="Share" onClick={() => open("share")}>
+        <Share2 />
+        <span>Share</span>
+      </button>
+    </>
+  );
   return (
     <>
       {demo ? (
-        <strong className="mr-auto">Incident replay</strong>
+        <strong className="replay-title mr-auto">Incident replay</strong>
       ) : (
         <>
-          <input
-            className="name"
-            aria-label="Architecture name"
-            key={g.name}
-            maxLength={64}
-            defaultValue={g.name}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
-            }}
-            onBlur={(e) => {
-              const v = e.target.value.trim();
-              if (v && v !== g.name) edit((x) => (x.name = v));
-              else e.target.value = g.name;
-            }}
-          />
-          <button
-            className="command"
-            title="Commands and shortcuts"
-            onClick={show}
-          >
-            <Command />K
-          </button>
-          <button title="Scenarios" onClick={() => open("gallery")}>
-            <PanelsTopLeft />
-            <span>Scenarios</span>
-          </button>
-          <button title="Learn" onClick={() => open("learn")}>
-            <GraduationCap />
-            <span>Learn</span>
-          </button>
-          <small className="saved ml-auto">
-            {saved ? (
-              <>
-                <Check size={13} />
-                Saved
-              </>
-            ) : (
-              "Local only"
-            )}
-          </small>
-          <button title="Share" onClick={() => open("share")}>
-            <Share2 />
-            <span>Share</span>
-          </button>
+          {compact ? (
+            <>
+              <button
+                className="menu-trigger"
+                aria-haspopup="dialog"
+                aria-label="Workspace menu"
+                onClick={() => menu.current?.showModal()}
+              >
+                <Menu />
+              </button>
+              <dialog
+                className="project-menu"
+                aria-label="Workspace menu"
+                ref={menu}
+                onClick={(e) => {
+                  if (e.target === menu.current) menu.current.close();
+                }}
+              >
+                <div>
+                  <div className="menu-heading">
+                    Workspace
+                    <button
+                      aria-label="Close menu"
+                      onClick={() => menu.current?.close()}
+                    >
+                      <X />
+                    </button>
+                  </div>
+                  <div
+                    className="project-actions"
+                    onClickCapture={(e) => {
+                      if ((e.target as Element).closest("button"))
+                        menu.current?.close();
+                    }}
+                  >
+                    {navigation}
+                    {focusButton}
+                  </div>
+                </div>
+              </dialog>
+            </>
+          ) : (
+            navigation
+          )}
           <input
             hidden
             type="file"
@@ -158,11 +226,19 @@ export default function Header({ open }: { open: (m: Panel) => void }) {
             }}
           >
             <div>
+              {compact && (
+                <button
+                  className="close-commands"
+                  onClick={() => commands.current?.close()}
+                >
+                  Commands <X />
+                </button>
+              )}
               <label className="flex gap-2 items-center">
                 <Search size={18} />
                 <input
                   placeholder="Search commands"
-                  autoFocus
+                  autoFocus={!compact}
                   value={q}
                   onChange={(e) => query(e.target.value)}
                   onKeyDown={(e) => {
@@ -196,9 +272,7 @@ export default function Header({ open }: { open: (m: Panel) => void }) {
           </dialog>
         </>
       )}
-      <button title={focused ? "Exit focus" : "Focus mode"} onClick={focusMode}>
-        {focused ? <Minimize /> : <Maximize />}
-      </button>
+      {(!compact || demo) && focusButton}
     </>
   );
 }

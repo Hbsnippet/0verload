@@ -3,10 +3,10 @@
   max-width: 94vw;
   max-height: 80dvh;
   overflow: auto;
-  color: #f1f3f5;
+  color: var(--ink);
   padding: 24px;
-  background: #101216;
-  border: 1px solid #343844;
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 18px;
 }
 .ol-hosted .ol-row {
@@ -15,7 +15,7 @@
   gap: 8px;
   flex-wrap: wrap;
   padding: 10px 0;
-  border-bottom: 1px solid #2a2e35;
+  border-bottom: 1px solid var(--hover);
   overflow-wrap: anywhere;
   font-size: 13px;
 }
@@ -23,15 +23,17 @@
 .ol-hosted span {
   margin-right: auto;
 }
+.ol-hosted button:not(.primary) {
+  background: var(--card);
+}
 .ol-hosted button {
-  background: #1b1f25;
   padding: 9px;
   font-size: 13px;
   white-space: normal;
 }
-.ol-hosted button:hover,
+.ol-hosted button:not(.primary):hover,
 .ol-hosted button[aria-pressed="true"] {
-  background: #353550;
+  background: var(--tint);
 }
 .ol-hosted fieldset {
   min-width: 0;
@@ -48,7 +50,7 @@
 }
 .ol-hosted output {
   display: block;
-  color: #b8bcff;
+  color: var(--blue);
   margin-top: 12px;
   overflow-wrap: anywhere;
 }
@@ -56,11 +58,11 @@
   position: absolute;
   pointer-events: none;
   z-index: 100;
-  background: #37307e;
+  background: var(--brand);
   color: white;
   padding: 4px 8px;
   font:
-    12px "Geist Variable",
+    12px "Inter Variable",
     sans-serif;
   border-radius: 0 8px 8px 8px;
 }

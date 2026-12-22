@@ -11,6 +11,7 @@ export const useDoc = create(() => ({
   future: [] as Graph[],
   id: 0,
   paused: false,
+  spike: 0,
   demo: null as Graph | null,
   notice: "",
   fit: 0,
@@ -40,6 +41,7 @@ export function edit(fn: (g: Graph) => void, fit = false) {
   if (!saved && !demo) notify("Local storage unavailable");
   set({
     g: next,
+    spike: next.rate === g.rate && next.seed === g.seed ? doc().spike : 0,
     saved,
     past: demo ? past : [...past.slice(-59), g],
     future: demo ? doc().future : [],
@@ -53,12 +55,13 @@ export function undo(redo = false) {
   set({ saved: save(next) });
   set({
     g: next,
+    spike: next.rate === g.rate && next.seed === g.seed ? doc().spike : 0,
     past: redo ? [...past, g] : past.slice(0, -1),
     future: redo ? future.slice(0, -1) : [...future, g],
   });
 }
 export function reset() {
-  set({ id: doc().id + 1 });
+  set({ id: doc().id + 1, spike: 0 });
   live.setState({ s: undefined, events: [], history: [] });
 }
 export function replace(g: Graph) {

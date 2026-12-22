@@ -1,12 +1,41 @@
 # Overload
 
 A local system design playground. Build an architecture, overload its bottleneck and watch the effect of routing and capacity changes. [V1 brief](OVERLOAD.md) · [Progress](STATUS.md)
-![Overload playground](docs/review/after1366.png)
+![Overload light workspace](docs/review/v4/light.png)
+
+## V4.4 workspace
+
+On wide canvases, select the live reading in the upper right to inspect the service under pressure. It prioritizes dropped attempts per second, offline nodes, queue depth and current utilization in that order. This is a triage shortcut. An upstream timeout or a downstream outage can explain a local symptom.
+
+**Run demo** walks through baseline traffic, a surge, caching, an API outage and scaling. Each segment follows the simulation clock. Short landscape windows retain the captions and omit the stage bar.
+
+The editor follows your system appearance until you press the sun or moon in the header. A manual choice stays in this browser under `overload.theme`. You can switch during a simulation. Scenario previews, shared diagrams and initial export settings follow the active theme. Override the export background independently in the export dialog.
+
+The dot grid follows the camera in both themes, including focus mode and replay. The zoom percentage resets the view to 100% zoom. Fit brings the whole graph into view. The canvas toolbar includes undo and redo for graph edits.
+
+Select a chart or focus it and press Enter to open [Metric history](docs/review/v4/history.png). This captures the visible time window while the simulation continues. Switch between signals and move the slider with the arrow keys to compare readings at one instant. Press Escape to return to live data.
+
+The dashed line shows demand. The dot matrix below the solid curve shows completed throughput. Hover to read the same instant across charts. Try **Spike** to fill the database queue, or hold demand at 100,000 requests/s and press **Insert cache**. A temporarily higher completion rate as the queue drains reflects work left over from earlier samples.
+
+### Phone controls
+
+At 600 CSS pixels wide or less, the graph runs from top to bottom. [Watch the touch walkthrough](docs/review/v4/mobile.mp4).
+
+- **Add** opens the component library. Tap a component to place it and open its settings.
+- **Connect** lets you tap a source and then its destination. Tap Cancel to stop. Invalid links leave the graph unchanged.
+- **Edit → Select all nodes** selects the architecture. Open Edit again to duplicate the selection, clear it or remove it. The curved arrow undoes an edit.
+- **Dashboard** opens a snapshot of the visible history. Choose demand, completions, estimated p95, error rate or backlog. Move the slider to inspect a sample. Close history to see current values.
+- **Timeline** lists incidents. During a demo, **Compare windows** also shows the comparison.
+- **Workspace menu** in the upper left contains the project name, scenarios, learning tools, sharing, focus mode and file commands.
+
+Tap an API node to access Kill, Restore and Scale in the inspector. Drag the canvas to pan. Space pauses the simulation when the canvas background has focus. On a library heading, Space opens or closes the section.
+
+[Watch the demo](docs/review/v4/demo.mp4) · [Dark workspace](docs/review/v4/dark.png) · [Phone](docs/review/v4/phone.png) · [Design brief](DESIGN.md) · [Development handoff](handoff.md)
 
 
 ## Run locally
 
-Use Node 24 and npm. From the repository root run `npm ci` and `npm run dev`. Open the URL Vite prints. The app bundles Geist fonts and simulates everything in a browser worker. No accounts, API keys or external traffic targets are involved.
+Use Node 24 and npm. From the repository root run `npm ci` and `npm run dev`. Open the URL Vite prints. The app bundles Inter Variable and Geist Mono and simulates everything in a browser worker. No accounts, API keys or external traffic targets are involved.
 
 | Command | Purpose |
 | --- | --- |
@@ -42,7 +71,7 @@ Click **Run demo**. Exit returns to the previous graph and pause setting with fr
 
 Drag components onto the board or click to add. Connect output to input, left to right on desktop or top to bottom on phones. Select a node to configure it. The sliders button opens simulation settings. Shift-drag to select a group. Delete removes selected nodes and edges. Ctrl/Cmd+D duplicates selected nodes with internal links. Ctrl/Cmd+Z undoes edits, Shift redoes. Space toggles pause, R resets the run, F fits the graph, Escape closes the inspector. The keyboard button lists shortcuts. Use Layout to arrange by depth. On small screens pinch or zoom to work on individual cards.
 
-Spike raises load for five wall-clock seconds. Speed changes simulated time. Read percentage determines the write complement. The async preset shows queue admission separately from worker completion. The inspector reports live admission and cache hit rates. The bottom drawer lists health transitions.
+Spike raises demand to 100,000 rps for five simulated seconds. Pause freezes it. Stop, reset or a manual rate change cancels it. The temporary rate stays out of saved projects and undo history. Speed changes simulated time. Read percentage determines the write complement. The async preset shows queue admission separately from worker completion. The inspector reports live admission and cache hit rates. The bottom drawer lists health transitions.
 
 The browser stores the most recent version-2 graph and settings locally, including node outages. Export JSON to back up work. Imports validate structure, numeric limits, IDs, endpoint types and acyclicity before confirmation. Presets and imports replace the current document and reset telemetry. Editing history is memory-only and limited to 60 snapshots. Simulation time does not rewind on undo.
 
@@ -66,11 +95,11 @@ On kill or deletion, resident work and flights targeting that node fail at the n
 
 Rates use the last simulated second or elapsed window during warm-up. Error percentage uses failed / (successful + failed) in that window. Failed count is cumulative. Utilization is processed rate divided by capacity, capped at 100%. Latency estimates use count-weighted nearest ranks over successful completion ages in the same window, including the final service tick. Empty percentiles show a dash. Charts retain 120 samples and the incident list retains 50 transitions.
 
-Canvas particles sample SVG edge paths and transform them into screen coordinates. Their density scales logarithmically with throughput, capped at 500 particles. Reduced motion freezes movement. The simulation runs independently of rendering.
+Routes use straight runs and rounded corners. A solid wire indicates a connected path. Dashed wires touch an offline node. Moving dashes follow sampled SVG paths, with speed based on the logarithm of throughput. Length determines spacing and the whole canvas has a budget of 500 dashes. Pausing or enabling reduced motion replaces moving dashes with stationary arrows on active routes. The simulation runs independently of rendering.
 
 ## Scope
 
-This is a teaching model. It omits retries, response paths, cache warming, persistence of queued jobs across runs and correlated failures. A message queue uses a bounded FIFO with a dispatch rate. No background jobs run outside the browser. Documents support up to 64 nodes and 256 links. Dense graphs, very long delays or background-tab throttling can reduce real-time playback speed. Testing targets Chromium. Phone layouts use a compact chart strip.
+This is a teaching model. It models limited read retries and omits response paths, cache warming, persistence of queued jobs across runs and correlated failures. A message queue uses a bounded FIFO with a dispatch rate. No background jobs run outside the browser. Documents support up to 64 nodes and 256 links. Dense graphs, very long delays or background-tab throttling can reduce real-time playback speed. Testing targets Chromium. Phone layouts use a compact chart strip.
 
 ## Additional verification
 

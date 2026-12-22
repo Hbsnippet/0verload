@@ -1,18 +1,32 @@
+import { TouchTools } from "./TouchTools";
+import { Chapters, Signal } from "./Signal";
 import { transit } from "../engine";
 import {
-  Background,
   Controls,
   MiniMap,
   ReactFlow,
   ReactFlowProvider,
   useReactFlow,
-  MarkerType,
+  ConnectionLineType,
   type Node,
   type Edge,
 } from "@xyflow/react";
-import { useEffect, useState, useMemo } from "react";
-import { PanelLeft, Workflow, Trash2, Copy, GripVertical } from "lucide-react";
-import { Card, icons, colors } from "./Nodes";
+import { useEffect, useState, useMemo, useRef } from "react";
+import {
+  Search,
+  Undo2,
+  Redo2,
+  Boxes,
+  ChevronDown,
+  PanelLeft,
+  Workflow,
+  Trash2,
+  Copy,
+  GripVertical,
+} from "lucide-react";
+import { Card } from "./Nodes";
+import { CanvasGrid, ZoomReadout } from "./CanvasGrid";
+import { ModuleMark } from "./ModuleMark";
 import { Inspector } from "./Fields";
 import { Transport } from "./Transport";
 import Flow from "../renderer/Flow";
@@ -38,10 +52,12 @@ function Editor() {
   function gTarget(id?: string) {
     return doc().g.nodes.find((n) => n.id === id);
   }
-  const { g, fit, demo, notice } = useDoc();
+  const { g, fit, demo, notice, past, future } = useDoc();
   const flow = useReactFlow<Node<Item>, Edge>();
   const [selected, select] = useState(""),
     [palette, toggle] = useState(innerWidth > 920);
+  const pendingSelection = useRef<string[]>([]);
+  const [source, connect] = useState<string | null>(null);
   const [portrait, rotate] = useState(innerWidth <= 600);
   useEffect(() => {
     const resize = () => {
@@ -52,6 +68,28 @@ function Editor() {
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, [portrait]);
+  useEffect(() => {
+    if (!portrait || demo || (source && !g.nodes.some((n) => n.id === source)))
+      connect(null);
+  }, [portrait, demo, source, g.nodes]);
+  function tap(id: string) {
+    if (demo) return;
+    if (source === null) {
+      select(id);
+      return;
+    }
+    if (!source) {
+      if (gTarget(id)?.type === "Database")
+        return notify("A database cannot send traffic. Choose another source.");
+      connect(id);
+      return;
+    }
+    const edge = { source, target: id };
+    const problem = issue(g, edge);
+    if (problem) return notify(problem);
+    edit((a) => a.edges.push(edge));
+    connect(null);
+  }
   const nodes = useMemo(
     () =>
       g.nodes.map((data) => ({
@@ -64,20 +102,29 @@ function Editor() {
       })),
     [g.nodes, portrait],
   );
-  const edges = useMemo(
-    () =>
-      g.edges.map((e) => ({
-        ...e,
-        id: e.source + ">" + e.target,
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#60a5fa" },
-      })),
-    [g.edges],
-  );
+  const edges = useMemo(() => {
+    const offline = new Set(
+      g.nodes
+        .filter((n) => n.down || g.outages?.includes(n.region ?? "East"))
+        .map((n) => n.id),
+    );
+    return g.edges.map((e) => ({
+      ...e,
+      id: e.source + ">" + e.target,
+      className:
+        offline.has(e.source) || offline.has(e.target) ? "disconnected" : "",
+      type: "smoothstep",
+      pathOptions: { borderRadius: 16, offset: 10 },
+    }));
+  }, [g.edges, g.nodes, g.outages]);
   useEffect(() => {
-    const ids = flow
-      .getNodes()
-      .filter((n) => n.selected)
-      .map((n) => n.id);
+    const ids = pendingSelection.current.length
+      ? pendingSelection.current
+      : flow
+          .getNodes()
+          .filter((n) => n.selected)
+          .map((n) => n.id);
+    pendingSelection.current = [];
     flow.setNodes(nodes.map((n) => ({ ...n, selected: ids.includes(n.id) })));
     flow.setEdges(edges);
   }, [nodes, edges, flow]);
@@ -122,12 +169,15 @@ function Editor() {
     if (portrait) Object.assign(p, { x: p.y / 0.76, y: p.x });
     while (
       g.nodes.some(
-        (n) => Math.abs(n.x - p.x) < 170 && Math.abs(n.y - p.y) < 120,
+        (n) =>
+          Math.abs(n.x - p.x) < 170 &&
+          Math.abs(n.y - p.y) < (portrait ? 210 : 120),
       )
     )
-      p.y += 150;
+      p.y += portrait ? 220 : 150;
     const id = crypto.randomUUID();
-    edit((a) => a.nodes.push(node(type, id, p.x, p.y)));
+    edit((a) => a.nodes.push(node(type, id, p.x, p.y)), portrait);
+    if (doc().g !== g && x === undefined) pendingSelection.current = [id];
     select(x === undefined ? id : "");
     if (innerWidth <= 920) toggle(false);
   }
@@ -141,17 +191,25 @@ function Editor() {
         .filter((e) => e.selected)
         .map((e) => e.id);
     if (demo || (!ids.length && !links.length)) return;
+    const copies = new Map(
+      copy ? ids.map((id) => [id, crypto.randomUUID()] as const) : [],
+    );
+    const offset = portrait
+      ? Math.max(...g.nodes.map((n) => n.y)) -
+        Math.min(...g.nodes.map((n) => n.y)) +
+        235
+      : 150;
     edit((a) => {
       if (copy) {
-        const map = new Map(ids.map((id) => [id, crypto.randomUUID()]));
+        const map = copies;
         a.nodes.push(
           ...a.nodes
             .filter((n) => map.has(n.id))
             .map((n) => ({
               ...n,
               id: map.get(n.id)!,
-              x: n.x + 40,
-              y: n.y + 150,
+              x: n.x + (portrait ? 0 : 40),
+              y: n.y + offset,
             })),
         );
         a.edges.push(
@@ -171,7 +229,9 @@ function Editor() {
             !links.includes(e.source + ">" + e.target),
         );
       }
-    });
+    }, portrait && copy);
+    if (portrait && copy && doc().g !== g)
+      pendingSelection.current = [...copies.values()];
     select("");
   }
   useEffect(() => {
@@ -190,8 +250,15 @@ function Editor() {
       if (mod && k === "z") undo(e.shiftKey);
       else if (mod && k === "d") change(true);
       else if (k === "delete" || k === "backspace") change();
-      else if (k === "escape") select("");
-      else if (k === " " && !(e.target as Element).closest("button"))
+      else if (k === "escape") {
+        select("");
+        connect(null);
+      } else if (
+        k === " " &&
+        !(e.target as Element).closest(
+          "button, summary, a[href], [role=button]",
+        )
+      )
         set({ paused: !doc().paused });
       else if (!mod && k === "f") flow.fitView();
       else if (!mod && k === "r") reset();
@@ -208,14 +275,20 @@ function Editor() {
           <button className="dismiss" onClick={() => toggle(false)}>
             Close
           </button>
-          <h3>Library</h3>
-          <input
-            type="search"
-            aria-label="Filter library"
-            placeholder="Filter components"
-            value={filter}
-            onChange={(e) => search(e.target.value)}
-          />
+          <h3>
+            <Boxes size={17} />
+            Library
+          </h3>
+          <div className="library-search">
+            <Search size={15} aria-hidden />
+            <input
+              type="search"
+              aria-label="Filter library"
+              placeholder="Find component"
+              value={filter}
+              onChange={(e) => search(e.target.value)}
+            />
+          </div>
           {["Compute & routing", "Storage & jobs", "Edge & resilience"].map(
             (label, index) => {
               const group = kinds.filter(
@@ -230,9 +303,11 @@ function Editor() {
               return (
                 group.length > 0 && (
                   <details key={label} open={!!filter || index < 2}>
-                    <summary>{label}</summary>
+                    <summary>
+                      {label}
+                      <ChevronDown size={14} />
+                    </summary>
                     {group.map((type) => {
-                      const Icon = icons[type];
                       return (
                         <button
                           key={type}
@@ -242,7 +317,7 @@ function Editor() {
                           }
                           onClick={() => add(type)}
                         >
-                          <Icon color={colors[type]} />
+                          <ModuleMark type={type} size={23} />
                           {type}
                           <GripVertical className="ml-auto" size={14} />
                         </button>
@@ -253,11 +328,14 @@ function Editor() {
               );
             },
           )}
-          <p>
-            Drag or click to add.
-            <br />
-            Connect ports to route.
-          </p>
+          {filter &&
+            !kinds.some((k) =>
+              k.toLowerCase().includes(filter.toLowerCase()),
+            ) && <p role="status">No components found.</p>}
+          <div className="library-foot">
+            <span>{g.nodes.length} nodes</span>
+            <span>{g.edges.length} links</span>
+          </div>
         </aside>
       )}
       <div className="flex flex-col min-w-0 flex-1">
@@ -273,13 +351,15 @@ function Editor() {
             key={String(portrait)}
             defaultNodes={nodes}
             defaultEdges={edges}
+            connectionLineType={ConnectionLineType.SmoothStep}
             nodeTypes={types}
             snapToGrid
             snapGrid={[10, 10]}
             minZoom={0.08}
             deleteKeyCode={null}
-            nodesDraggable={!demo}
-            nodesConnectable={!demo}
+            panActivationKeyCode={null}
+            nodesDraggable={!demo && source === null}
+            nodesConnectable={!demo && source === null}
             elementsSelectable={!demo}
             onNodeMouseEnter={(_, n) => highlight(n.id)}
             onNodeMouseLeave={() => highlight("")}
@@ -294,7 +374,7 @@ function Editor() {
               select("");
               if (innerWidth <= 920) toggle(false);
             }}
-            onNodeClick={(_, n) => !demo && select(n.id)}
+            onNodeClick={(_, n) => tap(n.id)}
             onNodeDragStop={(_, __, list) =>
               edit((a) =>
                 list.forEach((n) =>
@@ -315,18 +395,21 @@ function Editor() {
                   a.edges.push({ source: e.source, target: e.target }),
                 );
             }}
-            className="dark"
           >
-            <Background gap={22} size={1.25} color="#343944" />
-            <Controls showInteractive={false} />
+            <CanvasGrid />
+            <Controls showInteractive={false} orientation="horizontal">
+              <ZoomReadout />
+            </Controls>
             <MiniMap
               pannable
               zoomable
-              nodeColor="#53667f"
-              maskColor="#090b1099"
+              nodeColor="var(--edge)"
+              nodeBorderRadius={5}
+              maskColor="color-mix(in srgb,var(--canvas) 68%,transparent)"
             />
           </ReactFlow>
           <Flow />
+          {demo ? <Chapters /> : !selected && <Signal inspect={select} />}
           {route && dest && (
             <div className="route">
               → {dest.name} · {Math.round(rate || 0).toLocaleString()} rps ·{" "}
@@ -341,15 +424,52 @@ function Editor() {
               ms hop
             </div>
           )}
-          {!demo && (
+          {!demo && portrait && (
+            <TouchTools
+              library={palette}
+              add={() => {
+                select("");
+                toggle(!palette);
+              }}
+              change={change}
+              closeInspector={() => {
+                select("");
+                toggle(false);
+              }}
+              source={source}
+              connect={connect}
+            />
+          )}
+          {!demo && !portrait && (
             <div className="tools">
-              <button title="Components" onClick={() => toggle(!palette)}>
+              <button
+                aria-pressed={palette}
+                title="Components"
+                onClick={() => toggle(!palette)}
+              >
                 <PanelLeft />
               </button>
               <button title="Auto-layout" onClick={() => edit(layout, true)}>
                 <Workflow />
                 Layout
               </button>
+              <span className="tool-rule" />
+              <button
+                title="Undo edit"
+                disabled={!past.length}
+                onClick={() => undo()}
+              >
+                <Undo2 />
+              </button>
+              <button
+                title="Reapply edit"
+                aria-label="Redo edit"
+                disabled={!future.length}
+                onClick={() => undo(true)}
+              >
+                <Redo2 />
+              </button>
+              <span className="tool-rule" />
               <button title="Duplicate" onClick={() => change(true)}>
                 <Copy />
               </button>
@@ -363,7 +483,12 @@ function Editor() {
           )}
           {notice && <div role="alert">{notice}</div>}
         </div>
-        <Transport settings={() => select("settings")} />
+        <Transport
+          settings={() => {
+            connect(null);
+            select("settings");
+          }}
+        />
       </div>
     </div>
   );

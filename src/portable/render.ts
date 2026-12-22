@@ -1,3 +1,4 @@
+import { getSmoothStepPath } from "@xyflow/react";
 import { documentSchema, type Graph } from "../schemas";
 import type { Snapshot } from "../engine";
 
@@ -21,9 +22,25 @@ export function diagram(
   compact = false,
 ) {
   const g: Graph = documentSchema.parse(graph);
-  const [bg, card, text, muted, border, line] = light
-    ? ["#f7f8fb", "#ffffff", "#121721", "#475569", "#cbd5e1", "#0369a1"]
-    : ["#0c0e13", "#181b22", "#f4f5fa", "#abb4c4", "#39404f", "#4dc7fa"];
+  const [bg, card, text, muted, border, line, fault] = light
+    ? [
+        "#f8f8f8",
+        "#ffffff",
+        "#191919",
+        "#5c5c5c",
+        "#c0c0c0",
+        "#797979",
+        "#be3531",
+      ]
+    : [
+        "#101010",
+        "#222222",
+        "#f4f4f4",
+        "#afafaf",
+        "#565656",
+        "#838383",
+        "#f68881",
+      ];
   const w = 188,
     h = 102;
   // Preserve normal spacing, compress remote empty gaps so distant nodes remain readable.
@@ -51,6 +68,7 @@ export function diagram(
     size = 14,
     color = text,
     max = 0,
+    weight = 400,
   ) => {
     const fit =
       max && value.length * size * 0.63 > max
@@ -63,6 +81,8 @@ export function diagram(
       y +
       '" font-size="' +
       size +
+      '" font-weight="' +
+      weight +
       '" fill="' +
       color +
       '"' +
@@ -72,9 +92,16 @@ export function diagram(
       "</text>"
     );
   };
+  // Scale a single SVG pattern for thumbnails. Dense grids otherwise disappear
+  // when a browser fits the diagram into the small gallery preview.
+  const pitch = compact ? 24 : 15;
+  const radius = compact ? 1.6 : 0.85;
+  const dot = light ? "#c0c0c0" : "#383838";
   const body = [
+    `<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="${pitch}" height="${pitch}"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${radius}" fill="${dot}"/></pattern></defs>`,
     '<rect width="100%" height="100%" fill="' + bg + '"/>',
-    compact ? "" : label(g.name, 42, 45, 21, text, width - 84),
+    `<rect y="77" width="100%" height="${height - 77 - (stats ? 67 : 0)}" fill="url(#grid)"/>`,
+    compact ? "" : label(g.name, 42, 45, 21, text, width - 84, 650),
     label(
       num(g.rate) +
         " rps   ·   " +
@@ -98,7 +125,6 @@ export function diagram(
       sy = a.y + h / 2,
       tx = b.x,
       ty = b.y + h / 2;
-    const c = Math.max(34, (tx - sx) / 2);
     const path =
       tx < sx
         ? "M" +
@@ -133,22 +159,14 @@ export function diagram(
           tx +
           " " +
           ty
-        : "M" +
-          sx +
-          " " +
-          sy +
-          " C" +
-          (sx + c) +
-          " " +
-          sy +
-          " " +
-          (tx - c) +
-          " " +
-          ty +
-          " " +
-          tx +
-          " " +
-          ty;
+        : getSmoothStepPath({
+            sourceX: sx,
+            sourceY: sy,
+            targetX: tx,
+            targetY: ty,
+            borderRadius: 16,
+            offset: 10,
+          })[0];
     body.push(
       '<path d="' +
         path +
@@ -164,35 +182,25 @@ export function diagram(
     const p = positions.get(n.id)!;
     const m = stats?.nodes[n.id];
     const unavailable = n.down || g.outages?.includes(n.region ?? "East");
-    const color = unavailable ? "#e56065" : line;
+    const color = unavailable ? fault : light ? "#2d57bf" : "#86adff";
     body.push(
-      '<rect x="' +
-        p.x +
-        '" y="' +
-        p.y +
-        '" width="' +
-        w +
-        '" height="' +
-        h +
-        '" rx="12" fill="' +
-        card +
-        '" stroke="' +
-        border +
-        '"/>',
+      `<rect x="${p.x}" y="${p.y}" width="${w}" height="${h}" rx="11" fill="${card}" stroke="${unavailable ? fault : border}" stroke-width="${compact ? 2.5 : 1.25}"/>`,
+      `<rect x="${p.x + 14}" y="${p.y + (compact ? 55 : 52)}" width="160" height="${compact ? 36 : 22}" rx="5" fill="${color}" fill-opacity=".08"/>`,
       ...(compact
         ? [
-            label(n.name, p.x + 14, p.y + 43, 27, text, 160),
+            label(n.name, p.x + 14, p.y + 39, 25, text, 160, 600),
             label(
               unavailable ? "Offline" : num(n.capacity) + " rps",
-              p.x + 14,
-              p.y + 78,
+              p.x + 21,
+              p.y + 80,
               21,
               color,
-              160,
+              146,
+              550,
             ),
           ]
         : [
-            label(n.name, p.x + 14, p.y + 24, 15, text, 160),
+            label(n.name, p.x + 14, p.y + 24, 15, text, 160, 600),
             label(
               n.type + (n.region ? " · " + n.region : ""),
               p.x + 14,
@@ -203,11 +211,12 @@ export function diagram(
             ),
             label(
               unavailable ? "Offline" : num(n.capacity) + " rps capacity",
-              p.x + 14,
+              p.x + 21,
               p.y + 67,
               13,
               color,
-              160,
+              146,
+              550,
             ),
             label(
               m
@@ -253,7 +262,7 @@ export function diagram(
       width +
       " " +
       height +
-      '" font-family="system-ui, sans-serif">' +
+      '" font-family="Inter, system-ui, sans-serif">' +
       body.join("") +
       "</svg>",
   };
