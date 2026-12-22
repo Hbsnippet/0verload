@@ -1,0 +1,602 @@
+.start-strip,
+.workspace .learning-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  padding: 7px 14px;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+.start-strip > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--mute);
+  margin-right: auto;
+}
+.start-strip strong {
+  color: var(--ink);
+  margin-right: 5px;
+}
+.start-strip svg,
+.workspace .learning-badge svg {
+  width: 16px;
+  height: 16px;
+}
+.start-strip > div svg,
+.lab button.lab-lesson > svg:first-child {
+  color: var(--blue);
+}
+.start-strip button {
+  min-height: 34px;
+  gap: 6px;
+}
+.start-strip button.start-guide {
+  background: var(--tint);
+  color: var(--blue);
+}
+.start-strip button.start-guide:hover,
+.guide-foot button:not(.primary):hover {
+  box-shadow: inset 0 0 0 1px var(--blue);
+}
+body.focus :is(.start-strip, .empty-board) {
+  display: none;
+}
+.workspace .learning-badge {
+  position: static;
+  transform: none;
+  justify-content: center;
+  border-radius: 0;
+  color: var(--ink);
+  gap: 10px;
+  min-height: 44px;
+}
+.workspace .learning-badge strong {
+  font-weight: 550;
+  color: var(--blue);
+}
+.workspace .learning-badge:hover {
+  background: var(--tint);
+}
+.empty-board {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(470px, 94%);
+  z-index: 3;
+  text-align: center;
+  pointer-events: none;
+}
+.empty-board h2 {
+  font-weight: 630;
+  font-size: 26px;
+  letter-spacing: -0.05em;
+  margin: 18px 0 4px;
+}
+.empty-board p {
+  margin: 0 auto 16px;
+  max-width: 310px;
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.empty-board small {
+  display: block;
+  color: var(--mute);
+  margin-top: 16px;
+}
+.empty-board .manual-phone {
+  display: none;
+}
+.empty-board button {
+  pointer-events: auto;
+  border: 1px solid var(--line);
+  height: 42px;
+  padding-inline: 15px;
+}
+.empty-board button:not(.primary) {
+  background: var(--panel);
+}
+.empty-board button:not(.primary):hover {
+  border-color: var(--edge);
+}
+.empty-path,
+.empty-path > div,
+.empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.empty-path > div > svg {
+  width: 18px;
+  color: var(--edge);
+}
+.empty-path span {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  width: 88px;
+  padding: 10px 0;
+  font-size: 12px;
+  font-weight: 550;
+}
+dialog.guide {
+  padding: 0;
+  width: 670px;
+  max-width: 95vw;
+  max-height: 92dvh;
+  overscroll-behavior: contain;
+  box-shadow: 0 18px 70px #0004;
+}
+.guide::backdrop {
+  background: #0707099e;
+  backdrop-filter: blur(3px);
+}
+.guide-head,
+.guide-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 22px;
+  font-weight: 580;
+}
+.guide-head > svg {
+  width: 18px;
+  color: var(--blue);
+}
+.guide-head small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--mute);
+  font-weight: 500;
+}
+.guide-meter {
+  display: flex;
+  gap: 4px;
+  margin: 0 26px;
+}
+.guide-meter i {
+  height: 3px;
+  border-radius: 3px;
+  flex: 1;
+  background: var(--line);
+}
+.guide-meter .lit {
+  background: var(--blue);
+}
+.guide-body {
+  padding: 25px 26px 20px;
+}
+.guide h2 {
+  font-size: 25px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  outline: none;
+}
+.guide-body p {
+  margin: 10px 0 20px;
+  color: var(--mute);
+  line-height: 1.55;
+  min-height: 46px;
+  font-size: 15px;
+}
+.guide-path {
+  background: radial-gradient(var(--dot) 0.65px, transparent 1.05px) center/17px
+    17px var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 30px 10px;
+}
+.guide-part {
+  display: flex;
+  align-items: center;
+}
+.guide-part > div {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  height: 112px;
+  width: 110px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+.guide-part small {
+  color: var(--mute);
+  font-size: 12px;
+  font-weight: 450;
+}
+.guide-part .next {
+  border: 1px dashed var(--blue);
+  background: var(--tint);
+  color: var(--blue);
+}
+.guide-part .future {
+  border-style: dashed;
+  color: var(--mute);
+  box-shadow: none;
+}
+.guide-part .future svg {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+.guide-part .wire {
+  width: 44px;
+  border-top: 1px dashed var(--edge);
+  position: relative;
+}
+.guide-part .active {
+  border-top-style: solid;
+}
+.guide-path[data-running="true"] .active::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  width: 7px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--blue);
+  left: 40%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-path[data-running="true"] .active::after {
+    animation: travel 1.45s infinite linear;
+  }
+  @keyframes travel {
+    from {
+      left: 0;
+    }
+    to {
+      left: calc(100% - 7px);
+    }
+  }
+  .guide-part .built {
+    animation: seat 0.2s ease-out;
+  }
+}
+.guide-readings {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 20px;
+}
+.guide-readings div + div {
+  border-left: 1px solid var(--line);
+  padding-left: 15px;
+}
+.guide-readings small,
+.guide-note {
+  font-size: 12px;
+  color: var(--mute);
+}
+.guide-readings strong {
+  display: block;
+  font-size: 21px;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+.guide-note {
+  margin-top: 12px;
+}
+.guide .answer {
+  margin-top: 15px;
+  background: var(--tint);
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.45;
+  display: flex;
+  gap: 8px;
+}
+.guide .answer svg {
+  flex: none;
+  width: 16px;
+  color: var(--blue);
+}
+.guide-foot {
+  border-top: 1px solid var(--line);
+  padding: 14px 24px;
+}
+.guide-foot button {
+  border: 1px solid var(--line);
+  height: 42px;
+  padding-inline: 15px;
+}
+.guide-foot button:first-child {
+  margin-right: auto;
+}
+.guide-foot button:only-child {
+  margin: 0 0 0 auto;
+}
+.lab button.lab-lesson {
+  width: 100%;
+  padding: 12px 14px;
+  justify-content: start;
+  text-align: left;
+  gap: 12px;
+  white-space: normal;
+  background: var(--panel);
+}
+.lab-lesson > svg {
+  flex: none;
+}
+.lab-lesson > svg:last-child {
+  margin-left: auto;
+}
+.lab-coach {
+  padding: 12px 14px;
+  border-radius: 9px;
+  background: var(--panel);
+  margin-top: 10px;
+}
+.lab-coach b {
+  font-weight: 600;
+  color: var(--blue);
+}
+.lab-coach p {
+  margin: 6px 0 0;
+  line-height: 1.5;
+}
+.lab-coach button {
+  margin-top: 8px;
+}
+.practice-progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--green);
+}
+@media (max-width: 1110px) {
+  .start-strip > div span {
+    font-size: 0;
+  }
+  .start-strip strong {
+    font-size: 13px;
+  }
+}
+@media (max-width: 680px) {
+  .start-strip > div {
+    display: none;
+  }
+  .start-strip {
+    justify-content: space-around;
+    padding: 2px 3px;
+    gap: 0;
+  }
+  .start-strip button {
+    font-size: 12px;
+    min-height: 44px;
+    padding: 0 7px;
+  }
+  .start-strip button[aria-label] {
+    width: 38px;
+  }
+  .guide-body {
+    padding: 18px 14px 12px;
+  }
+  .guide h2 {
+    font-size: 21px;
+  }
+  .guide-body p {
+    font-size: 14px;
+    min-height: 0;
+  }
+  .guide-head,
+  .guide-foot {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .guide-foot button,
+  .guide-head button {
+    font-size: 12px;
+    height: 44px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .guide-meter {
+    margin: 0 14px;
+  }
+  .guide-path {
+    padding: 18px 3px;
+  }
+  .guide-part .wire {
+    width: 3vw;
+  }
+  .guide-part > div {
+    width: 19.8vw;
+    max-width: 96px;
+    font-size: 11px;
+    height: 88px;
+    letter-spacing: -0.03em;
+  }
+  .guide-part svg {
+    width: 31px;
+    height: 31px;
+  }
+  .guide-part small {
+    font-size: 10px;
+  }
+  .guide-readings small,
+  .guide-note {
+    font-size: 11px;
+  }
+  .guide-readings div + div {
+    padding-left: 6px;
+  }
+  .guide-readings strong {
+    font-size: 17px;
+  }
+  .lab button {
+    min-height: 42px;
+  }
+  .lab-title + .lab-row {
+    top: 58px;
+  }
+  .workspace .learning-badge {
+    gap: 6px;
+    padding: 5px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .empty-board h2 {
+    font-size: 21px;
+    margin-top: 10px;
+  }
+  .empty-board p {
+    font-size: 13px;
+    max-width: 275px;
+    margin-bottom: 10px;
+  }
+  .empty-board button {
+    font-size: 12px;
+    padding-inline: 10px;
+    height: 44px;
+  }
+  .empty-path span {
+    width: 72px;
+    font-size: 11px;
+  }
+  .empty-path,
+  .empty-path > div {
+    gap: 4px;
+  }
+  .empty-board .manual-desktop {
+    display: none;
+  }
+  .empty-board .manual-phone {
+    display: block;
+    margin-top: 8px;
+  }
+}
+@media (max-width: 370px) {
+  .start-strip button:not([aria-label]) svg,
+  .guide-foot .primary svg {
+    display: none;
+  }
+  .guide-part > div {
+    font-size: 10px;
+  }
+  .guide-foot button {
+    padding: 0 6px;
+  }
+}
+@media (max-height: 690px) {
+  .empty-board .empty-path {
+    display: none;
+  }
+}
+@media (max-height: 515px) {
+  .start-strip,
+  .empty-board small,
+  .empty-board p {
+    display: none;
+  }
+  .empty-board h2 {
+    font-size: 17px;
+  }
+  .empty-board {
+    top: 57%;
+  }
+}
+.guide-foot {
+  position: sticky;
+  bottom: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+.lab p.challenge-story {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.workspace:has([data-point="cache"]) .transport .cache,
+.workspace:has([data-point="d"]) .react-flow__node[data-id="d"] .nodecard,
+.workspace:has([data-point="w"]) .react-flow__node[data-id="w"] .nodecard,
+.workspace:has([data-point="b"]) .react-flow__node[data-id="b"] .nodecard {
+  outline: 2px dashed var(--blue);
+  outline-offset: 3px;
+}
+.learning-badge[data-point] span {
+  color: var(--blue);
+}
+@media (max-width: 600px) {
+  .workspace .learning-badge {
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .learning-badge strong {
+    white-space: nowrap;
+  }
+  .learning-badge svg {
+    flex: none;
+  }
+}
+@media (max-height: 720px) and (max-width: 600px) {
+  .guide-body {
+    padding: 10px 12px;
+  }
+  .guide-path {
+    padding: 8px 3px;
+  }
+  .guide-body p {
+    margin: 6px 0 10px;
+    font-size: 13px;
+  }
+  .guide-readings {
+    margin-top: 10px;
+  }
+  .guide-note {
+    margin-top: 6px;
+  }
+  .guide .answer {
+    margin-top: 8px;
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+.wiring-tip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding: 3px 12px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.wiring-tip > svg {
+  width: 16px;
+  flex: none;
+  color: var(--blue);
+}
+.wiring-tip button {
+  margin-left: auto;
+  min-height: 40px;
+}
+body.focus .wiring-tip {
+  display: none;
+}
+@media (max-width: 600px) {
+  .wiring-tip {
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+}

@@ -19,6 +19,17 @@ Overload is an interactive system design playground. Draw an architecture, send 
 
 The public playground runs entirely in your browser. You can experiment with up to **100,000 simulated requests per second** without an account, API key or cloud infrastructure. No load is sent to real services.
 
+## Your first request
+
+Choose **First lesson** in the workspace or open **Learn → Practice → New here? Build your first API**. On a phone, find Learn in the top-left menu.
+
+1. Follow a photo request from the app on your phone to an API server and a database.
+2. Guess which service struggles when a photo goes viral. Check your prediction against the queue and error rate.
+3. Add a cache and compare how many reads reach the database. The lesson uses a separate simulation. Closing it leaves your design intact.
+4. Choose **Open in editor** to experiment with the finished design or **Try a challenge** for a bigger traffic surge.
+
+Prefer to build it yourself? Choose **Build** on a first visit or **Scenarios → Blank → Fork scenario**. The empty canvas shows an example route. As you add the first few components, a short tip explains what to connect next.
+
 ## Find the bottleneck in 45 seconds
 
 [Open the playground](https://0verload.hamdanbashar07.workers.dev/) and select **Run demo**. Follow the traffic from the client to the database. At the end, open **Compare windows** to see how each intervention affected throughput.
@@ -58,7 +69,7 @@ Select any chart to freeze its [history window](docs/media/history.png) while th
 
 ## Practice and share
 
-**Learn** gives you an incident to diagnose. Make a change, then grade the architecture under repeatable conditions. Interview mode hides hints. The advisor tests a capacity change in isolated runs so you can compare the results before applying it.
+**Learn** gives you an incident to diagnose. Make a change, then grade the architecture under repeatable conditions. After the fault, choose **Review & grade → Grade snapshot**. You can keep editing and grading the same design. Two hints unlock a pointer on the canvas. Retry starts the exercise over. Use **Restore workspace** before refreshing to get your original design back. Interview mode hides hints. The advisor tests a capacity change in isolated runs so you can compare the results before applying it.
 
 **Share** creates a link with generic node names and IDs. Anyone with the link can still read the topology and configuration. Use JSON to back up an editable project, or export the full diagram as SVG or PNG. [Sharing and export details](src/portable/README.md)
 

@@ -67,3 +67,11 @@ Give the replay five time-based segments. Use the free toolbar slot on phones an
 Use a neutral #101010 canvas, #171717 panels and #222222 nodes in dark mode. Use #f8f8f8 and white in light mode. Reserve blue for selections, active traffic and actions. The canvas grid has a 17 px pitch at 100% zoom and a soft edge out to 1.05 px. Keep the pitch between 12.75 and 25.5 px as the camera moves. Previews and exports use the same neutral backgrounds.
 
 At phone widths, keep navigation to one row. Give Add, Connect and Edit persistent labels. Leave the bottom center clear for the database. Verify that Fit receives a tap and the selected node matches the inspector after adding a component. Test the Dashboard and Timeline sheets with touch emulation and on physical devices when available.
+
+## Guided learning
+
+First visits leave the live system usable. Offer Build, First lesson and Challenge beside the canvas. A dismissed prompt stays dismissed. Keep lessons accessible from Learn and Blank. Use the same component illustrations, dot grid, terminology and reading order as the editor.
+
+Explain each component with one action, ask for a prediction, then show observed results. The lesson worker uses an isolated engine and samples three consecutive six-second intervals. Closing a lesson must preserve the editor. Confirm before replacing an existing architecture with the lesson design.
+
+Place challenge guidance beside the transport to keep nodes and ports clear. Offer optional directional help after two hints. Interview mode omits it. Test both possible predictions, navigation by keyboard, the completed design in the editor and the grading workflow at 320 px.

@@ -2,7 +2,8 @@ import Theme from "./components/Theme";
 import { lazy, Suspense } from "react";
 const Hosted =
   import.meta.env.VITE_HOSTED === "1" ? lazy(() => import("./hosted")) : null;
-import Learning, { LearningBadge } from "./learning";
+import Learning from "./learning";
+import { Guide } from "./learning/Guide";
 import Portable from "./portable";
 import Header, { focusMode, type Panel } from "./components/Header";
 import "@xyflow/react/dist/style.css";
@@ -18,7 +19,7 @@ import Workspace from "./components/Workspace";
 import { Health, Telemetry } from "./components/Telemetry";
 import "./industrial.css";
 function App() {
-  const [panel, open] = useState<Panel>(
+  const [panel, open] = useState<Panel | "lesson">(
     location.hash.startsWith("#ol=") ? "link" : "",
   );
   const running = useDoc((d) => !!d.demo);
@@ -81,7 +82,7 @@ function App() {
           </button>
           {!running && <button onClick={() => demo()}>Run demo</button>}
         </div>
-        <Workspace />
+        <Workspace open={open} />
         <Telemetry />
       </main>
       {panel === "hosted" && Hosted && (
@@ -89,9 +90,10 @@ function App() {
           <Hosted close={() => open("")} />
         </Suspense>
       )}
-      <LearningBadge open={() => open("learn")} />{" "}
-      {panel === "learn" ? (
-        <Learning close={() => open("")} />
+      {panel === "lesson" ? (
+        <Guide close={() => open("")} challenge={() => open("learn")} />
+      ) : panel === "learn" ? (
+        <Learning guide={() => open("lesson")} close={() => open("")} />
       ) : panel && panel !== "hosted" ? (
         <Portable mode={panel} close={() => open("")} />
       ) : null}

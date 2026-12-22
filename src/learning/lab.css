@@ -134,16 +134,6 @@ dialog.lab {
 .lab .missed {
   color: var(--red);
 }
-.learning-badge {
-  position: fixed;
-  top: 74px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 10;
-  background: var(--tint);
-  color: var(--blue);
-  border-color: var(--line);
-}
 @media (max-width: 760px) {
   .lab-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -163,13 +153,6 @@ dialog.lab {
   .lab button {
     font-size: 12px;
     padding: 7px;
-  }
-  .learning-badge {
-    top: 114px;
-    left: auto;
-    right: 8px;
-    transform: none;
-    font-size: 11px;
   }
 }
 .lab-title {

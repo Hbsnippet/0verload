@@ -7,3 +7,9 @@ The live workspace includes touch editing, dashboard history, incident replay an
 The cleanup moved the briefs, grouped the media and removed stale styles. Preserve older graph imports and the opt-in hosted service. Physical phones, Safari and Firefox still need manual verification.
 
 The README now describes the current product and links to the live playground. Local links and all 61 tests passed. GitHub About metadata still needs repository administration access.
+
+- Guided learning draft connects Blank, the introductory lesson and the practice lab. Lesson worker runs baseline, surge and cache on one isolated engine. Next verify engine results, first-run layout and the handoff to grading.
+
+- First interaction pass completed at 1440, 390 and 320 pixels. A wrong prediction led to the database explanation. The cache cleared the queue and the first practice challenge reached 100/100. Moved the lesson controls into a sticky footer for shorter screens, added everyday challenge examples and optional canvas pointers after two hints.
+
+- Guided learning ready for local review on guided-learning. Blank now includes manual wiring prompts. Final checks passed for type checking, lint, static and hosted builds, 37 unit tests, 9 service tests and 21 Chromium workflows. Reviewed the guided path through a 100/100 grade on 1440px desktop and 390px and 320px simulated phones in both themes across the set. Next validate with first-time users and physical phones. No push, merge or deployment.

@@ -1,3 +1,6 @@
+import { Blank, Welcome, WiringTip } from "../learning/Guide";
+import { LearningBadge } from "../learning";
+type Navigation = { open: (panel: "gallery" | "lesson" | "learn") => void };
 import { TouchTools } from "./TouchTools";
 import { Chapters, Signal } from "./Signal";
 import { transit } from "../engine";
@@ -34,7 +37,7 @@ import { issue, kinds, type Kind, type Item } from "../schemas";
 import { node, layout } from "../templates";
 import { live, doc, edit, notify, set, undo, useDoc, reset } from "../stores";
 const types = { card: Card };
-function Editor() {
+function Editor({ open }: Navigation) {
   const [filter, search] = useState("");
   function highlight(id: string) {
     document
@@ -409,6 +412,12 @@ function Editor() {
             />
           </ReactFlow>
           <Flow />
+          {!demo && !selected && !g.nodes.length && (
+            <Blank
+              guide={() => open("lesson")}
+              templates={() => open("gallery")}
+            />
+          )}
           {demo ? <Chapters /> : !selected && <Signal inspect={select} />}
           {route && dest && (
             <div className="route">
@@ -483,6 +492,11 @@ function Editor() {
           )}
           {notice && <div role="alert">{notice}</div>}
         </div>
+        {!demo && g.nodes.length > 0 && g.nodes.length <= 3 && (
+          <WiringTip phone={portrait} />
+        )}
+        <Welcome guide={() => open("lesson")} challenge={() => open("learn")} />
+        <LearningBadge open={() => open("learn")} />
         <Transport
           settings={() => {
             connect(null);
@@ -493,10 +507,10 @@ function Editor() {
     </div>
   );
 }
-export default function Workspace() {
+export default function Workspace({ open }: Navigation) {
   return (
     <ReactFlowProvider>
-      <Editor />
+      <Editor open={open} />
     </ReactFlowProvider>
   );
 }

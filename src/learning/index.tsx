@@ -1,5 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import { X, GraduationCap, ChevronRight, Check, Lightbulb } from "lucide-react";
+import {
+  X,
+  GraduationCap,
+  ChevronRight,
+  Check,
+  Lightbulb,
+  BookOpen,
+} from "lucide-react";
 import { z } from "zod";
 import { doc, edit, undo, useDoc } from "../stores";
 import { byId, compare, grade, tasks } from "./practice";
@@ -61,19 +68,45 @@ function Timer({ deadline }: { deadline: number }) {
     </span>
   );
 }
+const pointers = [
+  ["cache", "Tap Insert cache below"],
+  ["b", "Select API 02 and scale it"],
+  ["w", "Select Worker and raise its capacity"],
+  ["d", "Select Shard 01 and raise its capacity"],
+  ["b", "Select API 02 and raise its capacity"],
+] as const;
+
 export function LearningBadge({ open }: { open: () => void }) {
   const session = useLab((x) => x.session);
   const demo = useDoc((x) => !!x.demo);
+  const graph = useDoc((x) => x.g);
   useEffect(subscribe, []);
   if (!session || demo) return null;
+  const [target, direction] = pointers[session.index];
+  const solved = session.result?.score === 100 && session.graded === graph;
+  const help =
+    session.trigger &&
+    !session.interview &&
+    session.hints >= 2 &&
+    !solved &&
+    !session.recovery &&
+    (target !== "cache" || !graph.nodes.some((n) => n.type === "Redis cache"));
   return (
     <button
       className="learning-badge"
+      data-point={help ? target : undefined}
       title="Practice grade and incident timeline"
       onClick={open}
     >
       <GraduationCap />
-      {session.trigger ? "Review" : "In progress"} · {tasks[session.index].tag}{" "}
+      <span>{help ? direction : tasks[session.index].name}</span>
+      <strong>
+        {!session.trigger
+          ? "Watch for the fault at 3s"
+          : solved
+            ? "Review score"
+            : "Review & grade"}
+      </strong>
       {session.deadline > 0 && <Timer deadline={session.deadline} />}
       <ChevronRight />
     </button>
@@ -177,7 +210,13 @@ function Advisor() {
     </div>
   );
 }
-export default function Learning({ close }: { close: () => void }) {
+export default function Learning({
+  close,
+  guide,
+}: {
+  close: () => void;
+  guide: () => void;
+}) {
   const s = useLab((x) => x.session);
   const g = useDoc((x) => x.g);
   const [index, pick] = useState(s?.index ?? 0);
@@ -207,10 +246,14 @@ export default function Learning({ close }: { close: () => void }) {
       close();
     }
   }
+  const scoreHeading = useRef<HTMLHeadingElement>(null);
   function assess() {
     try {
       const score = grade(index, doc().g);
       update({ result: score, graded: g });
+      requestAnimationFrame(() =>
+        scoreHeading.current?.scrollIntoView({ block: "center" }),
+      );
       warn("");
       try {
         localStorage.setItem(
@@ -311,6 +354,19 @@ export default function Learning({ close }: { close: () => void }) {
           </div>
         ) : (
           <>
+            {tab === "Practice" && !s && (
+              <button className="lab-lesson" onClick={guide}>
+                <BookOpen />
+                <span>
+                  New here? Build your first API
+                  <small>
+                    Follow one request, predict a failure and fix it with a
+                    cache.
+                  </small>
+                </span>
+                <ChevronRight />
+              </button>
+            )}
             <div className="lab-grid">
               <section>
                 {tasks.map((t, i) => (
@@ -337,10 +393,60 @@ export default function Learning({ close }: { close: () => void }) {
               </section>
               <div className="lab-card">
                 <h2>{task.name}</h2>
-                <p>{task.constraint}</p>
+                {tab === "Practice" && !interview && !active?.interview && (
+                  <p className="challenge-story">
+                    {
+                      [
+                        "A popular photo gets 100,000 views every second. Can you serve the same photo again without asking the database every time?",
+                        "One server goes offline during a sale. Can the remaining servers handle every order?",
+                        "Orders are coming in faster than the worker can process them. Can you empty the waiting line?",
+                        "Most people are opening the same post. One database gets nearly all the reads. Can you find it and help it keep up?",
+                        "A whole region loses power. Can another region take over the traffic?",
+                      ][index]
+                    }
+                  </p>
+                )}
+                {tab === "Practice" && (
+                  <div className="lab-coach">
+                    {!active ? (
+                      <>
+                        <b>How to play</b>
+                        <p>
+                          Start the challenge. After 3 seconds, a fault hits
+                          your system. Fix it on the canvas, then tap{" "}
+                          <strong>Review &amp; grade</strong> to test your
+                          design.
+                        </p>
+                      </>
+                    ) : (
+                      <>
+                        <b>
+                          {!active.trigger
+                            ? "Waiting for the fault"
+                            : changed && result
+                              ? "Ready to test your changes"
+                              : result?.score === 100
+                                ? "Challenge solved"
+                                : "Your turn"}
+                        </b>
+                        <p>
+                          {!active.trigger
+                            ? "Let the simulation run for 3 seconds."
+                            : !changed && result?.score === 100
+                              ? "Restore your workspace or pick another challenge."
+                              : "Choose Grade snapshot to test this design. Every attempt uses the same traffic and fault."}
+                        </p>
+                        <button onClick={close}>Back to canvas</button>
+                      </>
+                    )}
+                  </div>
+                )}
                 <p>
-                  {task.fault} at 3 s · {task.load.toLocaleString()} rps · ≤ $
-                  {task.cap.toFixed(2)} USD/h
+                  <strong>Rules</strong> · {task.constraint}
+                </p>
+                <p>
+                  {task.fault} at 3 s · {task.load.toLocaleString()}{" "}
+                  requests/sec · Budget ${task.cap.toFixed(2)} USD/h
                 </p>
                 <details>
                   <summary>Practice rubric · 100 points to pass</summary>
@@ -484,9 +590,31 @@ export default function Learning({ close }: { close: () => void }) {
                       task.hints
                         .slice(0, active.hints)
                         .map((t) => <p key={t}>{t}</p>)}
+                    {active &&
+                      active.hints >= 2 &&
+                      !active.interview &&
+                      (changed || result?.score !== 100) && (
+                        <button onClick={close}>
+                          Show me on the canvas <ChevronRight />
+                        </button>
+                      )}
                     {result && (
                       <>
-                        <h2>Practice score · {result.score}/100</h2>
+                        <h2 ref={scoreHeading} aria-live="polite">
+                          Practice score · {result.score}/100
+                        </h2>
+                        <progress
+                          className="practice-progress"
+                          aria-label="Practice score"
+                          value={result.score}
+                          max={100}
+                        />
+                        {!changed && result.score < 100 && (
+                          <p>
+                            Check the missed targets below. Edit the canvas and
+                            grade again. Retry resets this challenge.
+                          </p>
+                        )}
                         {changed && (
                           <p>
                             Graph changed. Grade again for current evidence.
