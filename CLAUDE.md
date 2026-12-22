@@ -7,7 +7,7 @@ which live in AGENTS.md and are imported here:
 
 ## Notes for Claude Code
 
-- Read OVERLOAD.md, Overload-V2-V3.md, docs/engine-v2.md, README.md and STATUS.md
+- Read the briefs in docs/briefs, docs/engine.md, README.md and STATUS.md
   before making changes, as AGENTS.md asks.
 - Use Node 24 (`node -v` should print v24.x) and install with `npm ci`, never
   `npm install`, so package-lock.json stays unchanged.
@@ -28,6 +28,6 @@ which live in AGENTS.md and are imported here:
 - 21st.dev is set up for this project only, through the hosted MCP server in
   .mcp.json. Its key comes from the `API_KEY_21ST` environment variable. It is
   an optional design helper for development only. The app itself must keep
-  working with no MCP server, API key or external service, as OVERLOAD.md
+  working with no MCP server, API key or external service, as the original brief
   requires. Never write real keys into files.
 - Never commit credentials, databases, `.env` files or student records.

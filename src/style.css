@@ -151,7 +151,6 @@ p {
 }
 .tools,
 .inspector,
-.drawer,
 [role="alert"] {
   position: absolute;
   z-index: 6;
@@ -319,13 +318,6 @@ input[type="number"],
   padding: 3px 16px;
   font-size: 12px;
 }
-.drawer {
-  bottom: 42px;
-  left: 10px;
-  padding: 10px;
-  max-height: 45vh;
-  overflow: auto;
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
@@ -339,25 +331,6 @@ header .name {
 }
 header .name:hover {
   border-color: var(--line);
-}
-.preset {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ink);
-  font-size: 13px;
-}
-.preset select {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  opacity: 0;
-}
-.preset:focus-within {
-  outline: 2px solid var(--blue);
-}
-nav {
-  margin-right: auto;
 }
 dialog {
   margin: auto;
@@ -486,12 +459,6 @@ dialog::backdrop {
   header .name {
     width: 120px;
   }
-  nav {
-    order: 4;
-  }
-  header .preset {
-    order: 3;
-  }
   .transport strong {
     font-size: 12px;
   }
@@ -506,12 +473,6 @@ dialog::backdrop {
   header .primary {
     padding: 8px;
     font-size: 13px;
-  }
-  header nav button {
-    padding: 7px;
-  }
-  .preset {
-    font-size: 12px;
   }
   .strip {
     gap: 4px;

@@ -40,7 +40,7 @@ for (const [width, height] of [
   console.log(width, await p.evaluate(() => window.snap));
   await p.keyboard.press("f");
   await p.waitForTimeout(500);
-  await p.screenshot({ path: "docs/review/" + prefix + width + ".png" });
+  await p.screenshot({ path: "test-results/review/" + prefix + width + ".png" });
   await p.close();
 }
 await browser.close();

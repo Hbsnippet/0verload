@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -10,6 +11,7 @@ p.on("console", (e) => {
 await p.goto(process.argv[2]);
 await p.getByTitle("Focus mode").click();
 const c = await p.context().newCDPSession(p);
+mkdirSync("test-results/review", { recursive: true });
 const out = spawn(
   "ffmpeg",
   [
@@ -32,7 +34,7 @@ const out = spawn(
     "yuv420p",
     "-movflags",
     "+faststart",
-    "docs/review/demo.mp4",
+    "test-results/review/demo.mp4",
   ],
   { stdio: ["pipe", "ignore", "inherit"] },
 );
@@ -69,7 +71,7 @@ for (const [sec, label] of [
     sec,
     { timeout: 20000 },
   );
-  await p.screenshot({ path: "docs/review/" + label + ".png" });
+  await p.screenshot({ path: "test-results/review/" + label + ".png" });
   console.log(
     label,
     await p
