@@ -1,4 +1,4 @@
-import type { Graph, Item, Kind } from "../schemas";
+import type { Graph, Item, Kind, Link } from "../schemas";
 export function node(
   type: Kind,
   id: string,
@@ -85,9 +85,40 @@ export function cache(g: Graph) {
   g.edges.push({ source: id, target: db.id });
   layout(g);
 }
+// Keep the source's edge order (important for shards and DNS tie breaks).
+export function splitRoute(g: Graph, link: Link, type: Kind) {
+  const edge = g.edges.find(
+    (e) => e.source === link.source && e.target === link.target,
+  );
+  const dest = g.nodes.find((n) => n.id === link.target);
+  if (!edge || !dest) throw new Error("Route no longer exists");
+  const added = node(type, crypto.randomUUID(), 0, 0);
+  if (dest.region) added.region = dest.region;
+  g.nodes.push(added);
+  edge.target = added.id;
+  g.edges.push({ source: added.id, target: dest.id });
+  return added;
+}
+
+export function canInsert(g: Graph, link: Link, type: Kind) {
+  const from = g.nodes.find((n) => n.id === link.source);
+  const to = g.nodes.find((n) => n.id === link.target);
+  if (!from || !to || type === "Database" || type === "Client") return false;
+  if (from.type === "Kafka" || from.type === "Message queue") return false;
+  if (type === "Kafka" || type === "Message queue") return to.type === "Worker";
+  // Splitting one leg of a primary/replica pool breaks role-based routing.
+  return !to.role;
+}
+
 export function replica(g: Graph, id: string) {
   const a = g.nodes.find((n) => n.id === id);
-  if (!a) return;
+  if (!a || a.type !== "API server") return;
+  // Preserve direct upstream routes as one logical pool per ingress.
+  for (const link of g.edges.filter((e) => e.target === id)) {
+    const upstream = g.nodes.find((n) => n.id === link.source);
+    if (upstream?.type !== "Load balancer")
+      splitRoute(g, link, "Load balancer");
+  }
   const key = crypto.randomUUID();
   g.nodes.push({
     ...a,

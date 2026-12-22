@@ -31,3 +31,11 @@ To compare, configure a gateway followed by an offline database. Run once withou
 ### Composing DNS and database roles
 
 DNS narrows the eligible routes first. Database role selection only examines that set. A cached primary may serve reads even if a replica is healthy in a different region. If the cached destination fails, requests can fail until the TTL refreshes. A DNS decision pointing only to a replica cannot accept writes. To support both roles in each region, have DNS target a regional gateway that connects to its primary and replicas.
+
+### Live route changes
+
+The route picker replaces one link in place and appends the new service’s outgoing link. Keeping sibling order preserves shard priority. The new service inherits the destination region. The editor validates the entire graph and records one undo step. A queue must feed a worker directly, and a role-tagged database must remain visible to the parent that chooses between reads and writes.
+
+Flights carry a destination ID, so a route switch leaves already dispatched work in flight. Queued work uses the current outgoing links when the source processes it. Undo restores the graph while simulated time keeps advancing. Extra hops add transit time and can cause timeouts. An overloaded or unavailable new service can still drop traffic.
+
+Manual API scaling registers the new server alongside the original on each directly connected load balancer. Each other inbound connection gets its own balancer so unrelated ingress paths stay separate. A disconnected API has no traffic to reroute. This operation creates graph nodes immediately and is separate from policy-driven autoscaling with startup delay.

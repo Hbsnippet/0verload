@@ -1,3 +1,4 @@
+import { RoutePicker, type RouteChoice } from "./RoutePicker";
 import { NodeMenu, useNodeMenu } from "./NodeMenu";
 import { Blank, Welcome, WiringTip } from "../learning/Guide";
 import { LearningBadge } from "../learning";
@@ -35,7 +36,7 @@ import { Inspector } from "./Fields";
 import { Transport } from "./Transport";
 import Flow from "../renderer/Flow";
 import { issue, kinds, type Kind, type Item } from "../schemas";
-import { node, layout } from "../templates";
+import { node, layout, canInsert } from "../templates";
 import { live, doc, edit, notify, set, undo, useDoc, reset } from "../stores";
 const types = { card: Card };
 function Editor({ open }: Navigation) {
@@ -62,6 +63,14 @@ function Editor({ open }: Navigation) {
     [palette, toggle] = useState(innerWidth > 920);
   const pendingSelection = useRef<string[]>([]);
   const [source, connect] = useState<string | null>(null);
+  const [choice, choose] = useState<RouteChoice>();
+  function openRoute(index: number, type?: Kind) {
+    if (demo || source !== null || index < 0) return;
+    show(undefined);
+    select("");
+    if (innerWidth <= 920) toggle(false);
+    choose({ index, type });
+  }
   const actions = useNodeMenu(!demo && source === null);
   const target = g.nodes.find((n) => n.id === actions.menu?.id);
   const [portrait, rotate] = useState(innerWidth <= 600);
@@ -120,9 +129,10 @@ function Editor({ open }: Navigation) {
       className:
         offline.has(e.source) || offline.has(e.target) ? "disconnected" : "",
       type: "smoothstep",
+      interactionWidth: portrait ? 46 : 28,
       pathOptions: { borderRadius: 16, offset: 10 },
     }));
-  }, [g.edges, g.nodes, g.outages]);
+  }, [g.edges, g.nodes, g.outages, portrait]);
   useEffect(() => {
     const ids = pendingSelection.current.length
       ? pendingSelection.current
@@ -299,6 +309,12 @@ function Editor({ open }: Navigation) {
               onChange={(e) => search(e.target.value)}
             />
           </div>
+          {g.edges.length > 0 && (
+            <button className="insert-route" onClick={() => openRoute(0)}>
+              <Workflow size={16} />
+              Insert on route
+            </button>
+          )}
           {["Compute & routing", "Storage & jobs", "Edge & resilience"].map(
             (label, index) => {
               const group = kinds.filter(
@@ -325,7 +341,24 @@ function Editor({ open }: Navigation) {
                           onDragStart={(e) =>
                             e.dataTransfer.setData("component", type)
                           }
-                          onClick={() => add(type)}
+                          onClick={() => {
+                            if (type === "Load balancer" && g.edges.length) {
+                              const direct = g.edges.findIndex(
+                                (e) =>
+                                  gTarget(e.target)?.type === "API server" &&
+                                  gTarget(e.source)?.type !== "Load balancer",
+                              );
+                              const first = g.edges.findIndex((e) =>
+                                canInsert(g, e, type),
+                              );
+                              if (first >= 0)
+                                return openRoute(
+                                  direct >= 0 ? direct : first,
+                                  type,
+                                );
+                            }
+                            add(type);
+                          }}
                         >
                           <ModuleMark type={type} size={23} />
                           {type}
@@ -355,7 +388,14 @@ function Editor({ open }: Navigation) {
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             const type = e.dataTransfer.getData("component") as Kind;
-            if (!demo && kinds.includes(type)) add(type, e.clientX, e.clientY);
+            if (demo || !kinds.includes(type)) return;
+            const id = (e.target as Element)
+              .closest(".react-flow__edge")
+              ?.getAttribute("data-id");
+            const index = edges.findIndex((edge) => edge.id === id);
+            if (index >= 0 && canInsert(g, g.edges[index], type))
+              openRoute(index, type);
+            else add(type, e.clientX, e.clientY);
           }}
         >
           <ReactFlow<Node<Item>>
@@ -374,6 +414,9 @@ function Editor({ open }: Navigation) {
             elementsSelectable={!demo}
             onNodeMouseEnter={(_, n) => highlight(n.id)}
             onNodeMouseLeave={() => highlight("")}
+            onEdgeClick={(_, edge) =>
+              openRoute(edges.findIndex((e) => e.id === edge.id))
+            }
             onEdgeMouseEnter={(_, e) => show(e)}
             onEdgeMouseLeave={() => show(undefined)}
             onMove={(_, v) =>
@@ -439,7 +482,7 @@ function Editor({ open }: Navigation) {
               ) *
                 20 +
                 20}{" "}
-              ms hop
+              ms hop{!demo && " · Click to insert"}
             </div>
           )}
           {!demo && portrait && (
@@ -498,6 +541,14 @@ function Editor({ open }: Navigation) {
           )}
           {selected && !demo && (
             <Inspector key={selected} id={selected} close={() => select("")} />
+          )}
+          {choice && g.edges[choice.index] && !demo && (
+            <RoutePicker
+              g={g}
+              choice={choice}
+              close={() => choose(undefined)}
+              standalone={add}
+            />
           )}
           {actions.menu && target && !demo && (
             <NodeMenu

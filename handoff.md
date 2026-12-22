@@ -17,3 +17,9 @@ The README now describes the current product and links to the live playground. L
 - Added a node-specific Edit and Delete dialog for right-click and stationary presses. Direct taps still use the inspector. Pending production gesture tests and visual review.
 
 - Node actions verified. A release click after a long press is ignored so the sheet stays open. Reviewed desktop and 390px touch screenshots. Chromium covered tap, drag, hold, right-click, dismissal, targeted Edit/Delete and Undo. Passed type checking, lint, static and hosted builds, 37 unit tests, 9 service tests and 23 production browser tests. Next check physical iOS and Android devices. Changes remain local on guided-learning.
+
+- Live route insertion and automatic API pools implemented. Three engine tests passed for in-flight accounting, balanced routing, failover, pool reuse and valid route choices. Canvas integration pending.
+
+- Wired up preview from the library, wire click and drag-and-drop. Verified desktop and 360px emulated touch insertion and undo. Added guidance for existing pools. Full checks pending.
+
+- Live routing complete locally. Typecheck, lint, static and hosted builds, 40 unit tests, 9 service tests and 26 production Chromium tests passed. Reviewed light desktop and dark 360px phone screenshots. Physical mobile validation remains open. Manual scale is immediate, with no readiness checks or gradual rollout. No push or deployment.

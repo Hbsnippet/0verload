@@ -1,0 +1,108 @@
+dialog.route-picker {
+  width: min(390px, calc(100vw - 24px));
+  max-height: calc(100dvh - 30px);
+  padding: 0;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 20px 70px #0003;
+}
+.route-picker > div {
+  padding: 18px;
+  font-size: 14px;
+}
+.route-picker header,
+.route-picker footer,
+.route-picker section div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.route-picker header,
+.route-picker footer {
+  justify-content: space-between;
+}
+.route-picker header {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  margin-bottom: 14px;
+}
+.route-picker label,
+.route-picker small {
+  display: block;
+  font-size: 13px;
+  color: var(--mute);
+}
+.route-picker select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 14px;
+  padding: 8px;
+  min-height: 42px;
+}
+.route-picker label select {
+  margin-top: 6px;
+}
+.route-picker section {
+  margin-top: 14px;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.route-picker section svg {
+  flex: none;
+}
+.route-picker section > svg {
+  margin: 4px;
+  color: var(--mute);
+  display: block;
+}
+.route-picker section select {
+  border-color: var(--blue);
+}
+.route-picker p,
+.route-picker small {
+  line-height: 1.5;
+}
+.route-picker p {
+  margin: 14px 0 6px;
+}
+.route-picker footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.route-picker footer button {
+  min-height: 44px;
+  font-size: 13px;
+  padding-inline: 10px;
+}
+.palette button.insert-route {
+  border: 1px solid var(--line);
+  margin: 10px 0;
+  min-height: 38px;
+  justify-content: center;
+}
+@media (max-width: 600px) {
+  dialog.route-picker {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 18px 18px 0 0;
+  }
+  .route-picker > div {
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .route-picker select {
+    font-size: 16px;
+  }
+}

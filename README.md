@@ -73,6 +73,14 @@ Select any chart to freeze its [history window](docs/media/history.png) while th
 
 **Share** creates a link with generic node names and IDs. Anyone with the link can still read the topology and configuration. Use JSON to back up an editable project, or export the full diagram as SVG or PNG. [Sharing and export details](src/portable/README.md)
 
+### Change a running system
+
+**Add capacity.** Select an API server and press **Scale**. If a client connects directly to that API, Overload adds a load balancer and puts both API servers behind it. Scale again to add another healthy target to the same pool. The servers share downstream dependencies, so check the database queue as demand grows.
+
+**Add a hop.** Click a wire, drag a compatible component onto it, or choose **Add → Insert on route** on a phone. Pick the connection and preview the new path. **Insert & reroute** applies the change and lays out the graph. **Undo** restores the previous wiring and positions. Only the chosen connection changes, so inserting a cache on one API branch leaves the other branch uncached.
+
+The switch happens in one simulation edit. Requests already traveling on the old connection keep their destination. New traffic follows the updated route. A real rollout also involves provisioning, readiness checks and often a gradual traffic shift. You can still place an unconnected component and wire it yourself.
+
 ### Controls
 
 | Action | Desktop | Phone |
