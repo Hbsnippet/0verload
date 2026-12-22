@@ -1,0 +1,82 @@
+.nodecard {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+dialog.node-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(234px, 95vw);
+  max-height: calc(100dvh - 16px);
+  padding: 0;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  box-shadow:
+    0 12px 38px #0002,
+    0 2px 5px #0001;
+}
+.node-menu::backdrop {
+  background: transparent;
+}
+.node-menu > div {
+  padding: 5px;
+}
+.node-menu-title,
+.node-menu button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.node-menu-title {
+  padding: 4px 2px 7px 6px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.node-menu-title > svg,
+.node-menu-title button {
+  flex: none;
+}
+.node-menu-title button {
+  margin-left: auto;
+  color: var(--mute);
+}
+.node-menu > div > button {
+  width: 100%;
+  justify-content: flex-start;
+  min-height: 40px;
+  padding-inline: 13px;
+}
+.node-menu button:is(:hover, :focus-visible) {
+  background: var(--hover);
+}
+.node-menu .node-remove {
+  color: var(--red);
+}
+.node-menu .node-remove:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--red) 9%, transparent);
+}
+dialog.node-menu[data-touch="true"] {
+  inset: auto 0 0 !important;
+  margin-inline: auto;
+  width: min(100%, 480px);
+  max-width: 100%;
+  border-radius: 18px 18px 0 0;
+}
+.node-menu[data-touch="true"]::backdrop {
+  background: #0007;
+}
+.node-menu[data-touch="true"] > div {
+  padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
+}
+.node-menu[data-touch="true"] button {
+  min-height: 48px;
+  min-width: 44px;
+  font-size: 16px;
+}
+.node-menu[data-touch="true"] .node-menu-title {
+  font-size: 16px;
+}

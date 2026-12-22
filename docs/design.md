@@ -75,3 +75,7 @@ First visits leave the live system usable. Offer Build, First lesson and Challen
 Explain each component with one action, ask for a prediction, then show observed results. The lesson worker uses an isolated engine and samples three consecutive six-second intervals. Closing a lesson must preserve the editor. Confirm before replacing an existing architecture with the lesson design.
 
 Place challenge guidance beside the transport to keep nodes and ports clear. Offer optional directional help after two hints. Interview mode omits it. Test both possible predictions, navigation by keyboard, the completed design in the editor and the grading workflow at 320 px.
+
+### Component gestures
+
+Click or tap a component to open settings. Right-click or hold for half a second to show Edit and Delete for that component alone. Show its name and icon above the actions so the target stays clear on a crowded canvas. Use a bottom sheet for touch and keep the mouse menu inside the viewport. Moving a component, wiring a port and pressing an inline control must never start a menu action. Releasing the original press must never activate a button.

@@ -1,3 +1,4 @@
+import { NodeMenu, useNodeMenu } from "./NodeMenu";
 import { Blank, Welcome, WiringTip } from "../learning/Guide";
 import { LearningBadge } from "../learning";
 type Navigation = { open: (panel: "gallery" | "lesson" | "learn") => void };
@@ -61,6 +62,8 @@ function Editor({ open }: Navigation) {
     [palette, toggle] = useState(innerWidth > 920);
   const pendingSelection = useRef<string[]>([]);
   const [source, connect] = useState<string | null>(null);
+  const actions = useNodeMenu(!demo && source === null);
+  const target = g.nodes.find((n) => n.id === actions.menu?.id);
   const [portrait, rotate] = useState(innerWidth <= 600);
   useEffect(() => {
     const resize = () => {
@@ -184,15 +187,19 @@ function Editor({ open }: Navigation) {
     select(x === undefined ? id : "");
     if (innerWidth <= 920) toggle(false);
   }
-  function change(copy = false) {
-    const ids = flow
-        .getNodes()
-        .filter((n) => n.selected)
-        .map((n) => n.id),
-      links = flow
-        .getEdges()
-        .filter((e) => e.selected)
-        .map((e) => e.id);
+  function change(copy = false, targetId?: string) {
+    const ids = targetId
+        ? [targetId]
+        : flow
+            .getNodes()
+            .filter((n) => n.selected)
+            .map((n) => n.id),
+      links = targetId
+        ? []
+        : flow
+            .getEdges()
+            .filter((e) => e.selected)
+            .map((e) => e.id);
     if (demo || (!ids.length && !links.length)) return;
     const copies = new Map(
       copy ? ids.map((id) => [id, crypto.randomUUID()] as const) : [],
@@ -343,6 +350,7 @@ function Editor({ open }: Navigation) {
       )}
       <div className="flex flex-col min-w-0 flex-1">
         <div
+          {...actions.gestures}
           className="board relative flex-1 min-h-0"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
@@ -377,7 +385,8 @@ function Editor({ open }: Navigation) {
               select("");
               if (innerWidth <= 920) toggle(false);
             }}
-            onNodeClick={(_, n) => tap(n.id)}
+            onNodeClick={(_, n) => !actions.menu && tap(n.id)}
+            onNodeDragStart={actions.cancel}
             onNodeDragStop={(_, __, list) =>
               edit((a) =>
                 list.forEach((n) =>
@@ -489,6 +498,23 @@ function Editor({ open }: Navigation) {
           )}
           {selected && !demo && (
             <Inspector key={selected} id={selected} close={() => select("")} />
+          )}
+          {actions.menu && target && !demo && (
+            <NodeMenu
+              anchor={actions.menu}
+              node={target}
+              close={actions.close}
+              edit={() => {
+                flow.setNodes((nodes) =>
+                  nodes.map((n) => ({ ...n, selected: n.id === target.id })),
+                );
+                flow.setEdges((edges) =>
+                  edges.map((e) => ({ ...e, selected: false })),
+                );
+                select(target.id);
+              }}
+              remove={() => change(false, target.id)}
+            />
           )}
           {notice && <div role="alert">{notice}</div>}
         </div>

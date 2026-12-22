@@ -79,11 +79,13 @@ Select any chart to freeze its [history window](docs/media/history.png) while th
 | --- | --- | --- |
 | Add a component | Click or drag from the library | Tap **Add** |
 | Connect services | Drag between ports | Tap **Connect**, then the source and destination |
+| Open settings | Click a component | Tap a component |
+| Edit or delete one component | Right-click or hold the component | Hold it for half a second, then tap **Edit** or **Delete** |
 | Edit a group | Shift-drag to select, then duplicate or delete | **Edit → Select all nodes**, then reopen **Edit** |
 | Inspect metrics | Select a chart | Open **Dashboard** |
 | Find project actions | Ctrl or ⌘ + K | Open the top-left workspace menu, then **Import, export & more** |
 
-Press **Space** to pause, **F** to fit the graph and **R** to restart the simulation. **Spike** raises demand for five simulated seconds without changing the saved workload. The browser saves the latest architecture locally. Export JSON before clearing site data.
+**Undo** restores a deleted component and its connections. Press **Space** to pause, **F** to fit the graph and **R** to restart the simulation. **Spike** raises demand for five simulated seconds without changing the saved workload. The browser saves the latest architecture locally. Export JSON before clearing site data.
 
 ## How the simulation works
 
