@@ -4,7 +4,7 @@ Work on v4-redesign, based on overnight at 23c0944. Read AGENTS.md, DESIGN.md an
 
 ## Current state
 
-V4.3 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
+V4.4 is ready for local review. All changes are on the local v4-redesign branch. The public site still uses the previous version. Review docs/review/v4 and run the demo in both themes before any release decision. Ask the owner before pushing because Cloudflare may automatically deploy.
 
 No known blocking regression in the tested flows. Verification used Linux Chromium with simulated phone viewports. Physical touch devices, Firefox, Safari, live AI providers and public deployment were outside this review. Check those platforms before claiming support. See the last entry for results.
 
@@ -74,3 +74,9 @@ Use Chromium at /usr/bin/chromium or run npx playwright install chromium. Test i
 - V4.3 added a pressure shortcut and five replay stages. Chromium screenshots showed a collision with the first node on phones and short landscape screens. Moved progress to unused mobile toolbar space and hid it on short wide screens. Pending second visual pass and full verification.
 
 - V4.3 ready for local review. Typecheck, lint, static and hosted builds, 35 unit tests, 9 backend tests and 15 Chromium workflows passed. Confirmed 100k simulated rps with zero errors after cache recovery in the default read-only workload. Second replay pass checked 390×844, 844×390, 768×1024 and 1366×768. Video excerpt and screenshots in docs/review/v4. Next verify Safari, Firefox and physical phones. No push or deployment.
+
+- V4.4 first pass changed both surface palettes, reduced dot size and consolidated mobile workspace actions into a labeled menu. Pending touch navigation checks, grid spacing and editing workflows.
+
+- V4.4 touch check passed in development on Chromium for selecting all five nodes, connecting and undoing, adding a Worker, opening Scenarios and all five metrics. First visual pass caught stale selection on add and zoom overlap. Updated selection, phone duplication and fit control placement. Production preview had a stale Vite lock. Restarted it with bypass-lock and will rerun checks.
+
+- V4.4 final production rerun passed 17 Chromium tests including touch selection, duplication, tap-to-connect, Fit, undo, new-node selection, removal, workspace menu and all five dashboard signals. TypeScript, lint, static and hosted builds, 35 unit tests and 9 server tests passed. Reviewed 320, 360, 390, 430, 700, 844, 1366, 1440 and 1920 px widths. Mobile walkthrough in docs/review/v4/mobile.mp4. Next review physical iOS and Android devices, Safari and Firefox. No push, merge or deployment.

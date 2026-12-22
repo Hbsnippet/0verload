@@ -1,5 +1,6 @@
 import {
   Activity,
+  ChartNoAxesCombined,
   ArrowDownToLine,
   CircleCheck,
   Timer,
@@ -271,13 +272,14 @@ function Detail({
 }
 
 function Charts({
+  pin,
   history,
   events,
 }: {
+  pin: (selection: { metric: Metric; samples: Snapshot[] }) => void;
   history: Snapshot[];
   events: string[];
 }) {
-  const [pinned, pin] = useState<{ metric: Metric; samples: Snapshot[] }>();
   const [position, scrub] = useState<number>();
   const latest = history.at(-1);
   const start = history[0]?.time ?? 0;
@@ -359,15 +361,6 @@ function Charts({
   }
   return (
     <>
-      {pinned && (
-        <Detail
-          {...pinned}
-          close={() => {
-            pin(undefined);
-            scrub(undefined);
-          }}
-        />
-      )}
       <div className="metrics" onPointerLeave={() => scrub(undefined)}>
         {chartKeys.map((key) => {
           const peak = Math.max(
@@ -386,6 +379,7 @@ function Charts({
               aria-haspopup="dialog"
               tabIndex={0}
               onClick={() => {
+                scrub(undefined);
                 if (history.length) pin({ metric: key, samples: history });
               }}
               onKeyDown={(e) => {
@@ -486,6 +480,7 @@ function Charts({
   );
 }
 export function Telemetry() {
+  const [pinned, pin] = useState<{ metric: Metric; samples: Snapshot[] }>();
   const { history, events, s } = live();
   const running = useDoc((d) => !!d.demo);
   const samples = useRef<Counters[]>([]);
@@ -514,8 +509,17 @@ export function Telemetry() {
   }, [open]);
   return (
     <footer className="telemetry">
-      <Charts history={history} events={events} />
+      {pinned && <Detail {...pinned} close={() => pin(undefined)} />}
+      <Charts history={history} events={events} pin={pin} />
       <div className="strip">
+        <button
+          className="dashboard-trigger"
+          disabled={!history.length}
+          onClick={() => pin({ metric: "offered", samples: history })}
+        >
+          <ChartNoAxesCombined />
+          Dashboard
+        </button>
         <button onClick={() => toggle(true)}>
           {running ? <ListFilter /> : <Activity />}
           {running ? "Compare windows" : "Timeline (" + events.length + ")"}

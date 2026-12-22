@@ -61,3 +61,9 @@ Connect ports with horizontal and vertical runs joined by rounded elbows. Keep c
 Use the top right of a wide canvas for one live service reading. Keep the location stable as the service changes. Show the symptom, service name and a value where useful. The action opens the existing inspector. Hide the shortcut while editing, in focus mode and on narrow canvases.
 
 Give the replay five time-based segments. Use the free toolbar slot on phones and retain the transport caption at all sizes. Test at 844 × 390 as well as portrait. Keep playback and temporary load controls outside persisted graph edits.
+
+## V4.4 neutral surfaces and touch editing
+
+Use a neutral #101010 canvas, #171717 panels and #222222 nodes in dark mode. Use #f8f8f8 and white in light mode. Reserve blue for selections, active traffic and actions. The canvas grid has a 17 px pitch at 100% zoom and a soft edge out to 1.05 px. Keep the pitch between 12.75 and 25.5 px as the camera moves. Previews and exports use the same neutral backgrounds.
+
+At phone widths, keep navigation to one row. Give Add, Connect and Edit persistent labels. Leave the bottom center clear for the database. Verify that Fit receives a tap and the selected node matches the inspector after adding a component. Test the Dashboard and Timeline sheets with touch emulation and on physical devices when available.

@@ -249,14 +249,15 @@ test("grid stays legible through zoom, focus, theme and demo changes", async ({
     const pitch = await grid.evaluate((e) =>
       parseFloat(getComputedStyle(e).backgroundSize),
     );
-    expect(pitch).toBeGreaterThanOrEqual(15);
-    expect(pitch).toBeLessThanOrEqual(30);
+    expect(pitch).toBeGreaterThanOrEqual(12.75);
+    expect(pitch).toBeLessThanOrEqual(25.5);
   };
   await check();
   await page.locator(".react-flow__controls-zoomout").click();
   await check();
   await page.getByTitle("Reset zoom to 100%").click();
   await expect(page.locator(".zoom-readout")).toHaveText("100%");
+  await expect(grid).toHaveCSS("background-size", "17px 17px");
   await page.getByTitle("Switch to dark mode").click();
   await page.getByTitle("Focus mode").click();
   await check();

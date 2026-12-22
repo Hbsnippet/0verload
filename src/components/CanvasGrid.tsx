@@ -4,10 +4,10 @@ import { useViewport, useReactFlow, ControlButton } from "@xyflow/react";
 // Keep the radius in screen pixels and the origin in graph coordinates.
 export function CanvasGrid() {
   const { x, y, zoom } = useViewport();
-  let pitch = 20 * zoom;
+  let pitch = 17 * zoom;
   if (pitch <= 0) return null;
-  while (pitch < 15) pitch *= 2;
-  while (pitch > 30) pitch /= 2;
+  while (pitch < 12.75) pitch *= 2;
+  while (pitch > 25.5) pitch /= 2;
   return (
     <div
       className="canvas-grid"

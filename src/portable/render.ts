@@ -24,21 +24,21 @@ export function diagram(
   const g: Graph = documentSchema.parse(graph);
   const [bg, card, text, muted, border, line, fault] = light
     ? [
-        "#f4f5f7",
+        "#f8f8f8",
         "#ffffff",
-        "#191d25",
-        "#566070",
-        "#bcc2cc",
-        "#6d8097",
+        "#191919",
+        "#5c5c5c",
+        "#c0c0c0",
+        "#797979",
         "#be3531",
       ]
     : [
-        "#0c0f14",
-        "#13171e",
-        "#eef2f8",
-        "#a1acbd",
-        "#54575e",
-        "#7387a2",
+        "#101010",
+        "#222222",
+        "#f4f4f4",
+        "#afafaf",
+        "#565656",
+        "#838383",
         "#f68881",
       ];
   const w = 188,
@@ -94,9 +94,9 @@ export function diagram(
   };
   // Scale a single SVG pattern for thumbnails. Dense grids otherwise disappear
   // when a browser fits the diagram into the small gallery preview.
-  const pitch = compact ? 28 : 18;
-  const radius = compact ? 1.9 : 1;
-  const dot = light ? "#bcc4d0" : "#303a4a";
+  const pitch = compact ? 24 : 15;
+  const radius = compact ? 1.6 : 0.85;
+  const dot = light ? "#c0c0c0" : "#383838";
   const body = [
     `<defs><pattern id="grid" patternUnits="userSpaceOnUse" width="${pitch}" height="${pitch}"><circle cx="${pitch / 2}" cy="${pitch / 2}" r="${radius}" fill="${dot}"/></pattern></defs>`,
     '<rect width="100%" height="100%" fill="' + bg + '"/>',

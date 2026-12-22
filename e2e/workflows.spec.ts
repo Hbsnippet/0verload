@@ -129,6 +129,7 @@ test("gallery, sharing and exports", async ({ page: p, baseURL }, info) => {
   }
   await p.keyboard.press("Escape");
   await p.setViewportSize({ width: 390, height: 844 });
+  await p.getByRole("button", { name: "Workspace menu" }).click();
   await p.getByTitle("Scenarios", { exact: true }).click();
   await p.locator(".olPreview").waitFor();
   await p.screenshot({ path: info.outputPath("phone.png") });

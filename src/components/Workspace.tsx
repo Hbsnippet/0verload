@@ -1,3 +1,4 @@
+import { TouchTools } from "./TouchTools";
 import { Chapters, Signal } from "./Signal";
 import { transit } from "../engine";
 import {
@@ -10,7 +11,7 @@ import {
   type Node,
   type Edge,
 } from "@xyflow/react";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import {
   Search,
   Undo2,
@@ -55,6 +56,8 @@ function Editor() {
   const flow = useReactFlow<Node<Item>, Edge>();
   const [selected, select] = useState(""),
     [palette, toggle] = useState(innerWidth > 920);
+  const pendingSelection = useRef<string[]>([]);
+  const [source, connect] = useState<string | null>(null);
   const [portrait, rotate] = useState(innerWidth <= 600);
   useEffect(() => {
     const resize = () => {
@@ -65,6 +68,28 @@ function Editor() {
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, [portrait]);
+  useEffect(() => {
+    if (!portrait || demo || (source && !g.nodes.some((n) => n.id === source)))
+      connect(null);
+  }, [portrait, demo, source, g.nodes]);
+  function tap(id: string) {
+    if (demo) return;
+    if (source === null) {
+      select(id);
+      return;
+    }
+    if (!source) {
+      if (gTarget(id)?.type === "Database")
+        return notify("A database cannot send traffic. Choose another source.");
+      connect(id);
+      return;
+    }
+    const edge = { source, target: id };
+    const problem = issue(g, edge);
+    if (problem) return notify(problem);
+    edit((a) => a.edges.push(edge));
+    connect(null);
+  }
   const nodes = useMemo(
     () =>
       g.nodes.map((data) => ({
@@ -93,10 +118,13 @@ function Editor() {
     }));
   }, [g.edges, g.nodes, g.outages]);
   useEffect(() => {
-    const ids = flow
-      .getNodes()
-      .filter((n) => n.selected)
-      .map((n) => n.id);
+    const ids = pendingSelection.current.length
+      ? pendingSelection.current
+      : flow
+          .getNodes()
+          .filter((n) => n.selected)
+          .map((n) => n.id);
+    pendingSelection.current = [];
     flow.setNodes(nodes.map((n) => ({ ...n, selected: ids.includes(n.id) })));
     flow.setEdges(edges);
   }, [nodes, edges, flow]);
@@ -141,12 +169,15 @@ function Editor() {
     if (portrait) Object.assign(p, { x: p.y / 0.76, y: p.x });
     while (
       g.nodes.some(
-        (n) => Math.abs(n.x - p.x) < 170 && Math.abs(n.y - p.y) < 120,
+        (n) =>
+          Math.abs(n.x - p.x) < 170 &&
+          Math.abs(n.y - p.y) < (portrait ? 210 : 120),
       )
     )
-      p.y += 150;
+      p.y += portrait ? 220 : 150;
     const id = crypto.randomUUID();
-    edit((a) => a.nodes.push(node(type, id, p.x, p.y)));
+    edit((a) => a.nodes.push(node(type, id, p.x, p.y)), portrait);
+    if (doc().g !== g && x === undefined) pendingSelection.current = [id];
     select(x === undefined ? id : "");
     if (innerWidth <= 920) toggle(false);
   }
@@ -160,17 +191,25 @@ function Editor() {
         .filter((e) => e.selected)
         .map((e) => e.id);
     if (demo || (!ids.length && !links.length)) return;
+    const copies = new Map(
+      copy ? ids.map((id) => [id, crypto.randomUUID()] as const) : [],
+    );
+    const offset = portrait
+      ? Math.max(...g.nodes.map((n) => n.y)) -
+        Math.min(...g.nodes.map((n) => n.y)) +
+        235
+      : 150;
     edit((a) => {
       if (copy) {
-        const map = new Map(ids.map((id) => [id, crypto.randomUUID()]));
+        const map = copies;
         a.nodes.push(
           ...a.nodes
             .filter((n) => map.has(n.id))
             .map((n) => ({
               ...n,
               id: map.get(n.id)!,
-              x: n.x + 40,
-              y: n.y + 150,
+              x: n.x + (portrait ? 0 : 40),
+              y: n.y + offset,
             })),
         );
         a.edges.push(
@@ -190,7 +229,9 @@ function Editor() {
             !links.includes(e.source + ">" + e.target),
         );
       }
-    });
+    }, portrait && copy);
+    if (portrait && copy && doc().g !== g)
+      pendingSelection.current = [...copies.values()];
     select("");
   }
   useEffect(() => {
@@ -209,8 +250,10 @@ function Editor() {
       if (mod && k === "z") undo(e.shiftKey);
       else if (mod && k === "d") change(true);
       else if (k === "delete" || k === "backspace") change();
-      else if (k === "escape") select("");
-      else if (
+      else if (k === "escape") {
+        select("");
+        connect(null);
+      } else if (
         k === " " &&
         !(e.target as Element).closest(
           "button, summary, a[href], [role=button]",
@@ -315,8 +358,8 @@ function Editor() {
             minZoom={0.08}
             deleteKeyCode={null}
             panActivationKeyCode={null}
-            nodesDraggable={!demo}
-            nodesConnectable={!demo}
+            nodesDraggable={!demo && source === null}
+            nodesConnectable={!demo && source === null}
             elementsSelectable={!demo}
             onNodeMouseEnter={(_, n) => highlight(n.id)}
             onNodeMouseLeave={() => highlight("")}
@@ -331,7 +374,7 @@ function Editor() {
               select("");
               if (innerWidth <= 920) toggle(false);
             }}
-            onNodeClick={(_, n) => !demo && select(n.id)}
+            onNodeClick={(_, n) => tap(n.id)}
             onNodeDragStop={(_, __, list) =>
               edit((a) =>
                 list.forEach((n) =>
@@ -381,7 +424,23 @@ function Editor() {
               ms hop
             </div>
           )}
-          {!demo && (
+          {!demo && portrait && (
+            <TouchTools
+              library={palette}
+              add={() => {
+                select("");
+                toggle(!palette);
+              }}
+              change={change}
+              closeInspector={() => {
+                select("");
+                toggle(false);
+              }}
+              source={source}
+              connect={connect}
+            />
+          )}
+          {!demo && !portrait && (
             <div className="tools">
               <button
                 aria-pressed={palette}
@@ -424,7 +483,12 @@ function Editor() {
           )}
           {notice && <div role="alert">{notice}</div>}
         </div>
-        <Transport settings={() => select("settings")} />
+        <Transport
+          settings={() => {
+            connect(null);
+            select("settings");
+          }}
+        />
       </div>
     </div>
   );

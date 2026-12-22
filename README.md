@@ -3,7 +3,7 @@
 A local system design playground. Build an architecture, overload its bottleneck and watch the effect of routing and capacity changes. [V1 brief](OVERLOAD.md) · [Progress](STATUS.md)
 ![Overload light workspace](docs/review/v4/light.png)
 
-## V4.3 workspace
+## V4.4 workspace
 
 On wide canvases, select the live reading in the upper right to inspect the service under pressure. It prioritizes dropped attempts per second, offline nodes, queue depth and current utilization in that order. This is a triage shortcut. An upstream timeout or a downstream outage can explain a local symptom.
 
@@ -17,7 +17,18 @@ Select a chart or focus it and press Enter to open [Metric history](docs/review/
 
 The dashed line shows demand. The dot matrix below the solid curve shows completed throughput. Hover to read the same instant across charts. Try **Spike** to fill the database queue, or hold demand at 100,000 requests/s and press **Insert cache**. A temporarily higher completion rate as the queue drains reflects work left over from earlier samples.
 
-On phones, tap an API node to access Kill, Restore and Scale in the inspector. Drag the canvas to pan. Space pauses the simulation when the canvas background has focus. On a library heading, Space opens or closes the section.
+### Phone controls
+
+At 600 CSS pixels wide or less, the graph runs from top to bottom. [Watch the touch walkthrough](docs/review/v4/mobile.mp4).
+
+- **Add** opens the component library. Tap a component to place it and open its settings.
+- **Connect** lets you tap a source and then its destination. Tap Cancel to stop. Invalid links leave the graph unchanged.
+- **Edit → Select all nodes** selects the architecture. Open Edit again to duplicate the selection, clear it or remove it. The curved arrow undoes an edit.
+- **Dashboard** opens a snapshot of the visible history. Choose demand, completions, estimated p95, error rate or backlog. Move the slider to inspect a sample. Close history to see current values.
+- **Timeline** lists incidents. During a demo, **Compare windows** also shows the comparison.
+- **Workspace menu** in the upper left contains the project name, scenarios, learning tools, sharing, focus mode and file commands.
+
+Tap an API node to access Kill, Restore and Scale in the inspector. Drag the canvas to pan. Space pauses the simulation when the canvas background has focus. On a library heading, Space opens or closes the section.
 
 [Watch the demo](docs/review/v4/demo.mp4) · [Dark workspace](docs/review/v4/dark.png) · [Phone](docs/review/v4/phone.png) · [Design brief](DESIGN.md) · [Development handoff](handoff.md)
 
