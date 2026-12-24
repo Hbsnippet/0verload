@@ -61,3 +61,23 @@ test("edit scaling, retries, regions and illustrative pricing", async ({
     maxReplicas: 4,
   });
 });
+
+test("star link opens the repository from the top bar and phone menu", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const star = page.getByRole("link", { name: /Star Overload on GitHub/ });
+  for (const width of [1440, 1101, 768]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(star).toBeInViewport({ ratio: 1 });
+    await expect(star).toHaveAttribute(
+      "href",
+      "https://github.com/Hbsnippet/0verload",
+    );
+    await expect(star).toHaveAttribute("target", "_blank");
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(star).toBeHidden();
+  await page.getByRole("button", { name: "Workspace menu" }).click();
+  await expect(star).toBeInViewport({ ratio: 1 });
+});

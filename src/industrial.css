@@ -1276,3 +1276,56 @@ body.focus .signal {
     pointer-events: none;
   }
 }
+
+/* Repository link in the top bar, and in the workspace menu on phones. */
+header .star {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 550;
+  text-decoration: none;
+}
+header .star:hover {
+  border-color: var(--mute);
+}
+header .star svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+@media (min-width: 701px) and (max-width: 1279px) {
+  header .star span {
+    display: none;
+  }
+}
+@media (min-width: 701px) and (max-width: 790px) {
+  header .name {
+    max-width: 96px;
+  }
+}
+@media (max-width: 700px) {
+  .project-actions .star {
+    grid-column: 1/-1;
+    order: 4;
+    justify-content: flex-start;
+    min-height: 46px;
+    gap: 12px;
+    padding-inline: 8px;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+}
+@media (min-width: 1101px) and (max-width: 1199px) {
+  header .name {
+    width: 136px;
+  }
+  header .saved {
+    display: none;
+  }
+}
