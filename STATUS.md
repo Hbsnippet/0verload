@@ -24,3 +24,5 @@ The [public playground](https://0verload.hamdanbashar07.workers.dev/) runs the b
 - Wired up preview from the library, wire click and drag-and-drop. Verified desktop and 360px emulated touch insertion and undo. Added guidance for existing pools. Full checks pending.
 
 - Live routing complete locally. Typecheck, lint, static and hosted builds, 40 unit tests, 9 service tests and 26 production Chromium tests passed. Reviewed light desktop and dark 360px phone screenshots. Physical mobile validation remains open. Manual scale is immediate, with no readiness checks or gradual rollout. No push or deployment.
+
+- Added a Star link to the GitHub repository in the top bar, icon-only from 701 to 1279 pixels and in the workspace menu on phones. It is a plain link and makes no request to GitHub until clicked, so there is no live star count.
